@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>رحلة HTML مع الأسطى | مصري أصيل</title>
+  <link rel="icon" href="../public/images/logo-small.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #A51C24; --red-dark: #8A161D; --teal: #1E8C8A; --navy: #1F2F4F;
+      --cream: #F6EBD3; --yellow: #F2B33D; --white: #FFFDF8; --green: #3FA34D;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Cairo", sans-serif; background: var(--cream); color: var(--navy); line-height: 1.8; }
+    button { font-family: inherit; }
+
+    /* ---- top bar ---- */
+    .bar {
+      background: repeating-conic-gradient(from 0deg at 85% 50%, var(--red) 0deg 10deg, var(--red-dark) 10deg 20deg);
+      color: white; padding: 14px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .bar img { height: 60px; }
+    .bar h1 { margin: 0; font-size: 1.6rem; flex: 1; line-height: 1.3; }
+    .bar h1 small { display: block; font-size: 0.9rem; font-weight: 400; }
+    .score { background: var(--yellow); color: var(--navy); font-weight: 900; padding: 4px 16px; border-radius: 20px; }
+
+    /* ---- stations map ---- */
+    .stations {
+      display: flex; gap: 8px; padding: 14px 16px; overflow-x: auto; background: var(--white);
+      box-shadow: 0 2px 8px rgba(0,0,0,.08); position: sticky; top: 0; z-index: 5;
+    }
+    .station {
+      flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; border: 3px dashed #bbb; background: var(--cream);
+      font-size: 1.6rem; cursor: pointer; position: relative;
+    }
+    .station.here { border: 3px solid var(--teal); box-shadow: 0 0 0 4px rgba(30,140,138,.25); }
+    .station.done { background: var(--teal); border: 3px solid var(--teal); }
+    .station.done::after {
+      content: "✔"; position: absolute; bottom: -4px; left: -4px; background: var(--yellow); color: var(--navy);
+      width: 24px; height: 24px; border-radius: 50%; font-size: .85rem; line-height: 24px; font-weight: 900;
+    }
+    .station span { position: absolute; top: -6px; right: -4px; background: var(--navy); color: white; font-size: .7rem;
+      width: 20px; height: 20px; border-radius: 50%; line-height: 20px; }
+
+    main { max-width: 1000px; margin: 0 auto; padding: 16px 20px 60px; }
+    h2 { color: var(--red); font-size: 1.9rem; margin: 10px 0; }
+    h3 { margin: 24px 0 6px; }
+
+    /* ---- Osta speech ---- */
+    .osta { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; }
+    .osta img { width: 70px; flex: 0 0 auto; }
+    .bubble { background: var(--white); border-radius: 18px; border-top-right-radius: 4px; padding: 12px 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08); font-size: 1.08rem; }
+    .bubble p { margin: 0 0 6px; }
+
+    .box { background: var(--white); border-radius: 14px; padding: 16px 20px; margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .tip { background: var(--yellow); border-radius: 14px; padding: 10px 18px; margin: 14px 0; }
+    .from-site { font-size: .9rem; color: var(--teal); font-weight: 700; margin-bottom: 4px; }
+
+    /* ---- code ---- */
+    code, pre, textarea { font-family: Consolas, "Cairo", monospace; }   /* Cairo = Arabic letters inside code stay joined */
+    code { overflow-wrap: anywhere; background: #2B2B3C; color: #F8F8F2; padding: 1px 7px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; font-size: .95em; }
+    pre.code { background: #2B2B3C; color: #F8F8F2; padding: 14px 18px; border-radius: 12px; overflow-x: auto;
+      direction: ltr; text-align: left; font-size: 1rem; line-height: 1.7; margin: 6px 0 14px; }
+    .t { color: #FF79C6; } .at { color: #8BE9FD; } .s { color: #F1FA8C; } .c { color: #7C8DB5; font-style: italic; }
+
+    /* ---- buttons ---- */
+    .btn { background: var(--teal); color: white; border: none; border-radius: 10px; padding: 9px 20px; font-size: 1rem;
+      font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-red { background: var(--red); }
+    .btn-light { background: var(--white); color: var(--navy); border: 2px solid var(--navy); }
+    .choice { background: var(--white); border: 2px solid var(--navy); border-radius: 10px; padding: 7px 16px; margin: 4px;
+      cursor: pointer; font-size: 1rem; }
+    .choice.right { background: #9BD69F; border-color: var(--green); }
+    .choice.wrong { background: #F3A79F; animation: shake .4s; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    .msg { font-weight: 700; min-height: 1.8em; margin: 6px 0; }
+
+    /* ---- tag anatomy ---- */
+    .anatomy { direction: ltr; font-family: Consolas, monospace; font-size: 2rem; text-align: center; margin: 10px 0; }
+    .anatomy button { font-size: 2rem; font-family: Consolas, monospace; border: 3px solid transparent; border-radius: 10px;
+      padding: 2px 8px; cursor: pointer; background: #2B2B3C; }
+    .anatomy .open { color: #FF79C6; } .anatomy .content { color: white; font-family: "Cairo"; } .anatomy .close { color: #FFB86C; }
+    .anatomy button.seen { border-color: var(--yellow); }
+
+    /* ---- order game ---- */
+    .lines button { display: block; width: 100%; direction: ltr; text-align: left; font-family: Consolas, "Cairo", monospace;
+      font-size: 1rem; margin: 5px 0; padding: 8px 14px; border-radius: 8px; border: 2px solid var(--navy); background: var(--white); cursor: pointer; }
+    .built { min-height: 60px; }
+
+    /* ---- playground ---- */
+    .playground { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+    .playground label { font-weight: 700; font-size: .95rem; }
+    .playground textarea { unicode-bidi: plaintext; width: 100%; height: 280px; direction: ltr; text-align: left; font-size: 1rem; padding: 12px;
+      border-radius: 12px; border: 3px solid var(--navy); background: #2B2B3C; color: #F8F8F2; resize: vertical; line-height: 1.6; }
+    .playground iframe { width: 100%; height: 280px; border: 3px solid var(--teal); border-radius: 12px; background: var(--cream); }
+    .checks { list-style: none; padding: 0; margin: 6px 0; }
+    .checks li { padding: 4px 10px; border-radius: 8px; margin: 4px 0; background: #eee; }
+    .checks li.ok { background: #CDEBCF; }
+    .checks li::before { content: "⬜ "; } .checks li.ok::before { content: "✅ "; }
+
+    /* ---- ul/ol sorter, quiz cards ---- */
+    .sorter .item { background: var(--white); border-radius: 12px; padding: 8px 14px; margin: 8px 0; display: flex;
+      align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .sorter .item b { flex: 1; min-width: 160px; }
+
+    /* ---- folder game ---- */
+    .folders { display: flex; flex-wrap: wrap; gap: 10px; }
+    .folders button { background: var(--white); border: 2px solid var(--navy); border-radius: 10px; padding: 8px 14px;
+      font-size: 1.1rem; cursor: pointer; direction: ltr; }
+    .path { direction: ltr; text-align: left; font-family: Consolas, monospace; font-size: 1.2rem; background: #2B2B3C;
+      color: #F1FA8C; padding: 10px 14px; border-radius: 10px; min-height: 48px; margin: 10px 0; }
+
+    /* ---- page map game ---- */
+    .mock { max-width: 460px; border: 3px solid var(--navy); border-radius: 12px; overflow: hidden; background: white; }
+    .mock div { cursor: pointer; padding: 10px; text-align: center; font-weight: 700; border: 2px solid transparent; }
+    .mock div:hover { border-color: var(--yellow); }
+    .mock .m-header { background: #E9E2CF; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .mock .m-header .m-nav { background: #D8CDB0; flex: 1; padding: 4px; }
+    .mock .m-hero { background: var(--red); color: white; height: 80px; line-height: 60px; }
+    .mock .m-main { background: var(--cream); height: 120px; }
+    .mock .m-footer { background: var(--navy); color: white; }
+    .mock .found { outline: 4px solid var(--green); outline-offset: -4px; }
+
+    /* ---- bug hunt ---- */
+    .bug-lines button { display: block; width: 100%; direction: ltr; text-align: left; font-family: Consolas, "Cairo", monospace;
+      font-size: 1.05rem; background: #2B2B3C; color: #F8F8F2; border: 3px solid transparent; border-radius: 6px; margin: 3px 0;
+      padding: 6px 12px; cursor: pointer; }
+    .bug-lines button:hover { border-color: var(--yellow); }
+    .bug-lines button.right { border-color: var(--green); background: #1F4F2F; }
+    .bug-lines button.wrong { border-color: var(--red); animation: shake .4s; }
+
+    /* ---- done banner, dictionary, certificate ---- */
+    .done-banner { display: none; background: var(--teal); color: white; border-radius: 14px; padding: 14px 20px; margin: 20px 0;
+      font-size: 1.2rem; font-weight: 700; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
+    .done-banner.show { display: flex; }
+    .dict { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    .dict div { background: var(--white); border-radius: 10px; padding: 6px 12px; border-right: 5px solid var(--teal); }
+    .dict div.locked { opacity: .35; border-right-color: #bbb; }
+    .cert { display: none; position: fixed; inset: 0; background: rgba(31,47,79,.85); z-index: 20; align-items: center; justify-content: center; padding: 20px; }
+    .cert.show { display: flex; }
+    .cert .paper { background: var(--white); border: 10px solid var(--yellow); outline: 4px solid var(--red); border-radius: 20px;
+      max-width: 560px; text-align: center; padding: 26px; }
+    .cert .paper img { width: 120px; }
+    .cert h2 { font-size: 2.2rem; margin: 0; }
+
+    @media (max-width: 760px) {
+      .playground { grid-template-columns: 1fr; }
+      .bar h1 { font-size: 1.25rem; }
+      .anatomy, .anatomy button { font-size: 1.3rem; }
+      h2 { font-size: 1.5rem; }
+    }
+    @media print { .bar, .stations, main, footer { display: none; } .cert { position: static; background: none; } }
+  </style>
+</head>
+<body>
+
+<div class="bar">
+  <img src="../public/images/logo.webp" alt="شعار مصري أصيل">
+  <h1>رحلة HTML مع الأسطى 🔨 <small>اتعلم إزاي اتبنى موقع «مصري أصيل»… واكتبه بإيدك!</small></h1>
+  <div class="score">⭐ <span id="score">0</span> / 9</div>
+</div>
+
+<nav class="stations" id="stations"></nav>
+
+<main id="lesson"></main>
+
+<div class="cert" id="cert">
+  <div class="paper">
+    <img src="../public/images/logo.webp" alt="">
+    <h2>شهادة بطل HTML 🏅</h2>
+    <p style="font-size:1.2rem">الشهادة دي لـ <b>يوسف وليد</b><br>عشان خلص رحلة HTML التسع محطات،<br>وبقى يقدر يكتب صفحات موقع «مصري أصيل» بإيده!</p>
+    <p>✍️ الأسطى — <span id="cert-date"></span></p>
+    <button class="btn" onclick="window.print()">🖨️ اطبع الشهادة</button>
+    <button class="btn btn-light" onclick="closeCert()">رجوع</button>
+  </div>
+</div>
+
+<!-- =========================================================
+     LESSONS — each <template> is one station of the journey
+     ========================================================= -->
+
+<template id="lesson-0">
+  <h2>أهلًا يا يوسف! 👋</h2>
+  <div class="osta">
+    <img src="../public/images/generated/osta/osta-wave.png" alt="الأسطى">
+    <div class="bubble">
+      <p>أنا الأسطى، وهاخدك في رحلة نفهم فيها إزاي موقعك «مصري أصيل» اتبنى.</p>
+      <p>الموقع بتاعك مكتوب بـ <b>3 لغات</b>، زي بيت بالظبط:</p>
+    </div>
+  </div>
+  <div class="box">
+    <p>🧱 <b>HTML</b> = الطوب والحيطان: العناوين والكلام والصور والزراير. <b>(النهارده!)</b></p>
+    <p>🎨 <b>CSS</b> = الدهان والديكور: الألوان والخطوط والمسافات. (الدرس الجاي)</p>
+    <p>⚡ <b>JavaScript</b> = الكهربا: اللي بيخلي الأسئلة والألعاب والشات يشتغلوا. (بعده)</p>
+  </div>
+  <div class="tip">🗺️ الرحلة فيها <b>9 محطات</b>. كل محطة فيها شرح، وكود من موقعك الحقيقي، ولعبة أو تحدي. خلّص التحدي وخد ⭐. اجمع الـ 9 وخد شهادة!</div>
+  <button class="btn btn-red" onclick="openLesson(1)" style="font-size:1.2rem">يلا نبدأ! ←</button>
+</template>
+
+<!-- 1 -->
+<template id="lesson-1">
+  <h2>١. التاج: الطوبة الأولى 🧱</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>كل حاجة في موقعك معمولة من <b>تاجات</b> (tags). التاج زي العلبة: ليها غطا من قدام، وغطا من ورا، والكلام جوه في النص.</p>
+    <p>دوس على كل حتة من التاج ده عشان تعرفها 👇</p></div>
+  </div>
+  <div class="box">
+    <div class="from-site">ده من أول صفحة في موقعك (index.html):</div>
+    <div class="anatomy" id="anatomy">
+      <button class="open" data-info="ده «تاج الفتح». بيقول للمتصفح: هنا بيبدأ عنوان كبير (h1 = heading 1).">&lt;h1&gt;</button><button class="content" data-info="ده «المحتوى»: الكلام اللي هيظهر للناس في الصفحة.">مصري أصيل</button><button class="close" data-info="ده «تاج القفل». نفس الاسم بالظبط، بس قبله شرطة مايلة / . بيقول: العنوان خلص هنا.">&lt;/h1&gt;</button>
+    </div>
+    <p class="msg" id="anatomy-msg">👆 دوس على أي حتة</p>
+  </div>
+  <div class="tip">😉 في تاجات مالهاش قفل خالص، زي <code>&lt;img&gt;</code> و <code>&lt;br&gt;</code> و <code>&lt;input&gt;</code>. دول زي الطوبة المصمتة: حتة واحدة.</div>
+
+  <h3>🎮 لعبة: صلّح التاج!</h3>
+  <p>كل سطر تحت فيه مشكلة… أو ممكن يكون سليم. إيه رأيك؟</p>
+  <div class="box" id="fix-game"></div>
+</template>
+
+<!-- 2 -->
+<template id="lesson-2">
+  <h2>٢. هيكل الصفحة 🏛️</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>كل صفحة في موقعك بتبدأ بنفس الهيكل، زي ما كل بيت ليه أساس وسقف.</p>
+    <p>الصفحة ليها <b>راس</b> (head) فيها حاجات مش بتبان، و<b>جسم</b> (body) فيه كل اللي الناس بتشوفه.</p></div>
+  </div>
+  <div class="from-site">ده هيكل صفحة الفخار (pottery.html) بعد ما شلنا التفاصيل:</div>
+  <pre class="code" data-code="skeleton"></pre>
+  <div class="box">
+    <p><code>&lt;!DOCTYPE html&gt;</code> ← «يا متصفح، دي صفحة HTML».</p>
+    <p><code>&lt;html lang="ar" dir="rtl"&gt;</code> ← الصفحة كلها. <code>lang="ar"</code> يعني عربي، و <code>dir="rtl"</code> يعني الكتابة من <b>اليمين للشمال</b>.</p>
+    <p><code>&lt;head&gt;</code> ← مخ الصفحة: معلومات مش بتظهر جوه الصفحة.</p>
+    <p><code>&lt;meta charset="UTF-8"&gt;</code> ← عشان الحروف العربي تظهر صح ومتبقاش رموز غريبة.</p>
+    <p><code>&lt;title&gt;</code> ← الاسم اللي بيظهر فوق في التاب بتاع المتصفح.</p>
+    <p><code>&lt;link rel="stylesheet"&gt;</code> ← بيجيب ملف الألوان والشكل (CSS).</p>
+    <p><code>&lt;body&gt;</code> ← جسم الصفحة: كل حاجة الناس بتشوفها.</p>
+  </div>
+  <div class="tip">🔍 خلي بالك: التاجات <b>جوه بعض</b> زي العلب الروسي. اللي يتفتح الأول يتقفل الآخر!</div>
+
+  <h3>🎮 لعبة: ابني الهيكل!</h3>
+  <p>دوس على السطور بالترتيب الصح من فوق لتحت، زي لعبة «ابني الهرم» بتاعتك 😄</p>
+  <div class="box">
+    <pre class="code built" id="built"></pre>
+    <div class="lines" id="lines"></div>
+    <p class="msg" id="order-msg"></p>
+  </div>
+</template>
+
+<!-- 3 -->
+<template id="lesson-3">
+  <h2>٣. العناوين والكلام ✍️</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>العناوين ليها 3 مقاسات في موقعك:</p>
+      <p><code>&lt;h1&gt;</code> العنوان الكبير، واحد بس في الصفحة (زي اسم الحرفة).<br>
+         <code>&lt;h2&gt;</code> عناوين الأقسام (زي «١. اتفرج مع يوسف»).<br>
+         <code>&lt;h3&gt;</code> عناوين صغيرة (زي اسم الحرفة في الكارت).</p>
+      <p>و <code>&lt;p&gt;</code> للفقرة (paragraph)، و <code>&lt;b&gt;</code> للكلام التقيل (bold)، و <code>&lt;br&gt;</code> لسطر جديد.</p></div>
+  </div>
+  <div class="from-site">من صفحة الفخار (pottery.html):</div>
+  <pre class="code" data-code="headings"></pre>
+
+  <h3>🛠️ تحدي: اكتب بإيدك!</h3>
+  <p>اكتب في الشاشة السودا، وشوف النتيجة على طول جنبها بنفس شكل موقعك. خلّي كل المربعات ✅:</p>
+  <div class="pg" data-start="headings" data-check="headings"></div>
+</template>
+
+<!-- 4 -->
+<template id="lesson-4">
+  <h2>٤. اللستات 📋</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>في كل صفحة حرفة عندك لستتين:</p>
+      <p><code>&lt;ul&gt;</code> لستة <b>بنقط</b> (unordered): الترتيب مش مهم، زي أماكن الحرفة 📍.<br>
+         <code>&lt;ol&gt;</code> لستة <b>بأرقام</b> (ordered): الترتيب مهم، زي خطوات عمل الفخار.<br>
+         وكل حاجة في اللستة جوه <code>&lt;li&gt;</code> (list item).</p></div>
+  </div>
+  <div class="from-site">من صفحة الفخار (pottery.html):</div>
+  <pre class="code" data-code="lists"></pre>
+
+  <h3>🎮 تسخين: ul ولا ol؟</h3>
+  <div class="sorter" id="sorter"></div>
+  <p class="msg" id="sorter-msg"></p>
+
+  <h3>🛠️ تحدي: لستات الخيامية</h3>
+  <div class="pg" data-start="lists" data-check="lists"></div>
+</template>
+
+<!-- 5 -->
+<template id="lesson-5">
+  <h2>٥. اللينكات والصور 🔗🖼️</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble">
+      <p><code>&lt;a href="..."&gt;</code> ده <b>لينك</b>. الـ <code>href</code> هو المكان اللي هيروحله. ولو حطينا <code>target="_blank"</code> يفتح في تاب جديد (زي لينكات فيسبوك وتيك توك).</p>
+      <p><code>&lt;img src="..." alt="..."&gt;</code> دي <b>صورة</b>. الـ <code>src</code> مكان الصورة، والـ <code>alt</code> وصفها بالكلام: بيقراه برنامج للناس اللي مش بيشوفوا، وبيظهر لو الصورة مافتحتش.</p>
+    </div>
+  </div>
+  <div class="from-site">من كروت الحرف في الصفحة الرئيسية (index.html):</div>
+  <pre class="code" data-code="links"></pre>
+  <div class="tip">💡 الحاجات اللي جوه التاج زي <code>href</code> و <code>src</code> و <code>alt</code> اسمها <b>attributes</b> (خصائص). دايمًا مكتوبة كده: <code>اسم="قيمة"</code></div>
+
+  <h3>🎮 لعبة: دوّر على صورة القلة!</h3>
+  <p>الـ <code>src</code> بيقول للمتصفح يمشي في الفولدرات لحد الصورة. دوس على الفولدرات عشان توصل لـ <b>qulla.svg</b> وتعرف المسار:</p>
+  <div class="box">
+    <div class="folders" id="folders"></div>
+    <div class="path" id="path"></div>
+    <p class="msg" id="folder-msg"></p>
+  </div>
+
+  <h3>🛠️ تحدي: كارت الفخار</h3>
+  <div class="pg" data-start="links" data-check="links"></div>
+</template>
+
+<!-- 6 -->
+<template id="lesson-6">
+  <h2>٦. الصناديق وأسماؤها 📦</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>صفحتك متقسمة صناديق كبيرة، وكل صندوق اسمه بيقول هو إيه:</p>
+      <p><code>&lt;header&gt;</code> الهيدر فوق (فيه الشعار والقايمة)،
+         <code>&lt;nav&gt;</code> القايمة نفسها (navigation)،
+         <code>&lt;section&gt;</code> قسم (زي الجزء الأحمر)،
+         <code>&lt;main&gt;</code> المحتوى الأساسي،
+         <code>&lt;footer&gt;</code> الفوتر تحت خالص.</p>
+      <p>و <code>&lt;div&gt;</code> صندوق عادي من غير اسم مخصوص، و <code>&lt;span&gt;</code> حتة صغيرة جوه سطر.</p></div>
+  </div>
+
+  <h3>🎮 لعبة: مين فين؟</h3>
+  <p class="msg" id="map-q"></p>
+  <div class="mock" id="mock">
+    <div class="m-header" data-tag="header">header <span class="m-nav" data-tag="nav">nav</span></div>
+    <div class="m-hero" data-tag="section">section</div>
+    <div class="m-main" data-tag="main">main</div>
+    <div class="m-footer" data-tag="footer">footer</div>
+  </div>
+  <p class="msg" id="map-msg"></p>
+
+  <h3>class و id: الأسماء</h3>
+  <div class="box">
+    <p>👨‍👩‍👦 <code>class</code> زي <b>اسم العيلة</b>: كذا عنصر ممكن ياخدوا نفس الاسم، وكلهم ياخدوا نفس الشكل من CSS. زي كل الكروت عندك: <code>class="card"</code>.</p>
+    <p>🪪 <code>id</code> زي <b>الرقم القومي</b>: واحد بس في الصفحة كلها. زي <code>id="quiz"</code> اللي الأسئلة بتتحط فيه.</p>
+  </div>
+  <div class="from-site">من صفحة الفخار (pottery.html):</div>
+  <pre class="code" data-code="boxes"></pre>
+
+  <h3>🛠️ تحدي: اعمل صندوق زي موقعك</h3>
+  <p>شوف السحر: أول ما تكتب <code>class="box"</code> الصندوق هياخد شكل موقعك على طول، لأن <code>style.css</code> عارف يعني إيه <code>box</code>!</p>
+  <div class="pg" data-start="boxes" data-check="boxes"></div>
+</template>
+
+<!-- 7 -->
+<template id="lesson-7">
+  <h2>٧. زراير وخانات 🔘</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>في صفحة «اسأل الأسطى» فيه خانة تكتب فيها سؤالك وزرار تبعته. دول برضه HTML!</p>
+      <p><code>&lt;input&gt;</code> خانة كتابة. الـ <code>placeholder</code> الكلام الرمادي اللي بيختفي لما تكتب، و <code>maxlength</code> أقصى عدد حروف.</p>
+      <p><code>&lt;button&gt;</code> زرار. والـ <code>onclick</code> معناه: «لما حد يدوس، شغّل كود JavaScript». (هنتعلم JavaScript بعدين ⚡)</p></div>
+  </div>
+  <div class="from-site">من صفحة الأسطى (osta.html):</div>
+  <pre class="code" data-code="form"></pre>
+
+  <h3>🛠️ تحدي: زرار بيتكلم!</h3>
+  <p>جرّب <code>onclick="alert('أهلًا من الأسطى!')"</code> ودوس على الزرار في الشاشة اللي على الشمال 😄</p>
+  <div class="pg" data-start="form" data-check="form"></div>
+</template>
+
+<!-- 8 -->
+<template id="lesson-8">
+  <h2>٨. شبابيك، ملفات، وملاحظات سرية 🕵️</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble">
+      <p><code>&lt;iframe&gt;</code> زي <b>شباك</b> بتبص منه على موقع تاني جوه صفحتك. بيه حطينا فيديوهات فيسبوك بتاعتك!</p>
+      <p><code>&lt;script src="..."&gt;</code> بيجيب ملف JavaScript (زي <code>quiz.js</code> اللي بيشغّل الأسئلة).</p>
+      <p><code>&lt;!-- ... --&gt;</code> ده <b>تعليق</b>: ملاحظة للمبرمج بس، والزوار مش بيشوفوها خالص. صفحاتك مليانة تعليقات بالعربي عشان تفهم كل حتة.</p>
+    </div>
+  </div>
+  <div class="from-site">من صفحة الفخار (pottery.html):</div>
+  <pre class="code" data-code="outside"></pre>
+
+  <h3>🎮 لعبة: صياد الأخطاء 🐞</h3>
+  <p>في كل كود سطر واحد فيه مشكلة. دوس عليه!</p>
+  <div class="box">
+    <p class="msg" id="bug-title"></p>
+    <div class="bug-lines" id="bug-lines"></div>
+    <p class="msg" id="bug-msg"></p>
+  </div>
+</template>
+
+<!-- 9 -->
+<template id="lesson-9">
+  <h2>٩. التحدي الكبير: ابني صفحة حرفة! 🏆</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>دلوقتي انت عارف كل التاجات اللي اتبنى بيها موقعك! 💪</p>
+      <p>ابني صفحة لحرفة جديدة، زي <b>التنورة</b> أو <b>الفانوس</b>، واستخدم كل اللي اتعلمته. كل ما تخلّص حاجة هتتعلّم ✅ لوحدها.</p></div>
+  </div>
+  <div class="pg" data-start="final" data-check="final" data-tall="1"></div>
+  <div class="tip">💡 لما تخلص، تقدر تنسخ الكود ده وتعمل بيه ملف جديد في فولدر <code>public</code> بالظبط زي <code>pottery.html</code>!</div>
+</template>
+
+<template id="dictionary">
+  <h3>📖 قاموس التاجات بتاعي</h3>
+  <p>كل ما تخلص محطة، التاجات بتاعتها بتتفتح هنا.</p>
+  <div class="dict" id="dict"></div>
+</template>
+
+<!-- confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<script>
+/* =========================================================
+   The tutorial engine. (Youssef: this is JavaScript —
+   we'll learn it in the JS lesson!)
+   ========================================================= */
+
+const ICONS = ["👋", "🧱", "🏛️", "✍️", "📋", "🔗", "📦", "🔘", "🕵️", "🏆"];
+// full address of the public folder (works when the file is opened by double-click too)
+const WEBSITE = new URL("../public/", location.href).href;
+const SAVE_KEY = "masryAseelHtmlLesson";
+
+// ---------- code samples (real code from the website) ----------
+const CODE = {
+  skeleton:
+`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>الفخار | مصري أصيل</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h1>الفخار</h1>
+</body>
+</html>`,
+  headings:
+`<h1>الفخار</h1>
+<p>عجينة من طين أسوان… تبقى قلة وزير وفنجان</p>
+
+<h2>٢. يعني إيه الفخار؟</h2>
+<p>الفخار هو إننا ناخد الطين، نشكّله بإيدينا على عجلة بتلف…</p>
+
+<p class="did-you-know">💡 <b>تعرف إن…</b> القلة بتبرّد المية!</p>`,
+  lists:
+`<h2>٣. بيتعمل فين في مصر؟</h2>
+<ul class="places">
+  <li>📍 قرية الفواخير — مصر القديمة، القاهرة</li>
+  <li>📍 قرية تونس — الفيوم</li>
+</ul>
+
+<h2>٤. بيتعمل إزاي؟</h2>
+<ol class="steps">
+  <li>نجيب الطين ونعجنه كويس</li>
+  <li>نحط الطين على الدولاب ونشكّله</li>
+  <li>نسيب القطعة تنشف في الشمس</li>
+</ol>`,
+  links:
+`<a class="card" href="pottery.html">
+  <div class="pic"><img src="images/icons/qulla.svg" alt=""></div>
+  <h3>الفخار</h3>
+  <p>عجينة من طين أسوان… تبقى قلة وزير وفنجان</p>
+</a>
+
+<a href="https://www.tiktok.com/@youssef.....waleed" target="_blank">تيك توك</a>`,
+  boxes:
+`<main>
+  <h2>٥. اختبر نفسك وخد الختم!</h2>
+  <div class="box">
+    <div id="quiz"></div>
+    <p id="result" class="result"></p>
+  </div>
+</main>`,
+  form:
+`<button onclick="ask('إيه هي الخيامية؟')">إيه هي الخيامية؟</button>
+
+<form class="chat-form" onsubmit="sendMessage(); return false;">
+  <input id="message" placeholder="اكتب سؤالك هنا…" maxlength="300">
+  <button class="btn" type="submit">ابعت</button>
+</form>`,
+  outside:
+`<!-- ١) الفيديو -->
+<iframe src="https://www.facebook.com/plugins/video.php?href=..."></iframe>
+
+<!-- الأسئلة -->
+<script src="js/quiz.js"><\/script>`
+};
+
+// ---------- starting code for each playground ----------
+const START = {
+  headings:
+`<h1>اكتب هنا اسم الحرفة</h1>
+
+<h2></h2>
+<p></p>`,
+  lists:
+`<h2>بيتعمل فين؟</h2>
+<!-- اكتب لستة بنقط (ul) فيها مكانين -->
+
+
+<h2>بيتعمل إزاي؟</h2>
+<!-- اكتب لستة بأرقام (ol) فيها 3 خطوات للخيامية -->
+`,
+  links:
+`<div class="cards">
+  <a class="card" href="">
+    <div class="pic">
+      <!-- حط صورة القلة هنا -->
+    </div>
+    <h3>الفخار</h3>
+    <p>اكتب جملة عن الفخار</p>
+  </a>
+</div>`,
+  boxes:
+`<div class="box">
+
+</div>`,
+  form:
+`<input placeholder="">
+
+<button>دوس هنا</button>`,
+  final:
+`<!-- يا يوسف: دي صفحة حرفة جديدة -->
+<section class="hero hero-small">
+  <div>
+    <h1></h1>
+    <p></p>
+  </div>
+</section>
+
+<main>
+  <h2>يعني إيه الحرفة دي؟</h2>
+
+
+  <h2>بيتعمل فين؟</h2>
+
+
+  <h2>بيتعمل إزاي؟</h2>
+
+
+</main>`
+};
+
+// ---------- checks for each playground (doc = the page he wrote) ----------
+const words = (el) => el ? el.textContent.trim().split(/\s+/).filter(Boolean).length : 0;
+const CHECKS = {
+  headings: [
+    ["فيه <h1> مكتوب فيه «الخيامية»", (d) => [...d.querySelectorAll("h1")].some(h => h.textContent.includes("الخيامية"))],
+    ["فيه <h2> فيه كلام", (d) => [...d.querySelectorAll("h2")].some(h => h.textContent.trim())],
+    ["فيه <p> فيها 5 كلمات على الأقل", (d) => [...d.querySelectorAll("p")].some(p => words(p) >= 5)],
+    ["فيه كلمة تقيلة <b> جوه فقرة", (d) => d.querySelector("p b") != null],
+  ],
+  lists: [
+    ["فيه <ul> فيها مكانين على الأقل", (d) => [...d.querySelectorAll("ul")].some(u => u.querySelectorAll("li").length >= 2)],
+    ["فيه <ol> فيها 3 خطوات على الأقل", (d) => [...d.querySelectorAll("ol")].some(o => o.querySelectorAll("li").length >= 3)],
+    ["كل <li> فيها كلام", (d) => d.querySelectorAll("li").length > 0 && [...d.querySelectorAll("li")].every(li => li.textContent.trim())],
+  ],
+  links: [
+    ["الكارت بيروح لـ pottery.html", (d) => [...d.querySelectorAll("a")].some(a => a.getAttribute("href") == "pottery.html")],
+    ["فيه <img> صورتها images/icons/qulla.svg", (d) => [...d.querySelectorAll("img")].some(i => i.getAttribute("src") == "images/icons/qulla.svg")],
+    ["الصورة ليها alt فيه وصف", (d) => [...d.querySelectorAll("img")].some(i => (i.getAttribute("alt") || "").trim())],
+  ],
+  boxes: [
+    ["فيه <div class=\"box\">", (d) => d.querySelector("div.box") != null],
+    ["جوه الصندوق <h3>", (d) => d.querySelector(".box h3") != null],
+    ["جوه الصندوق <p> فيها كلام", (d) => [...d.querySelectorAll(".box p")].some(p => p.textContent.trim())],
+    ["عنصر ليه id", (d) => d.querySelector("[id]") != null],
+  ],
+  form: [
+    ["فيه <input> ليها placeholder", (d) => [...d.querySelectorAll("input")].some(i => (i.getAttribute("placeholder") || "").trim())],
+    ["فيه <button> مكتوب عليه كلام", (d) => [...d.querySelectorAll("button")].some(b => b.textContent.trim())],
+    ["الزرار ليه onclick", (d) => d.querySelector("button[onclick]") != null],
+  ],
+  final: [
+    ["<h1> فيه اسم الحرفة", (d) => [...d.querySelectorAll("h1")].some(h => h.textContent.trim())],
+    ["<p> فيها 8 كلمات على الأقل", (d) => [...d.querySelectorAll("p")].some(p => words(p) >= 8)],
+    ["<ul> فيها مكانين على الأقل", (d) => [...d.querySelectorAll("ul")].some(u => u.querySelectorAll("li").length >= 2)],
+    ["<ol> فيها 3 خطوات على الأقل", (d) => [...d.querySelectorAll("ol")].some(o => o.querySelectorAll("li").length >= 3)],
+    ["<img> ليها alt", (d) => [...d.querySelectorAll("img")].some(i => i.getAttribute("src") && (i.getAttribute("alt") || "").trim())],
+    ["لينك <a> يرجع لـ crafts.html", (d) => [...d.querySelectorAll("a")].some(a => a.getAttribute("href") == "crafts.html")],
+    ["صندوق <div class=\"box\">", (d) => d.querySelector("div.box") != null],
+    ["تعليق جديد <!-- --> كتبته انت", (code) => (code.match(/<!--[\s\S]*?-->/g) || []).length >= 2, "raw"],
+  ],
+};
+
+// which tags each station unlocks in the dictionary
+const DICT = [
+  [],
+  [["<h1>…</h1>", "تاج بيفتح ويقفل"], ["<img>", "تاج من غير قفل"]],
+  [["<!DOCTYPE html>", "أول سطر"], ["<html>", "الصفحة كلها"], ["<head>", "مخ الصفحة"], ["<meta>", "معلومات (زي الحروف العربي)"], ["<title>", "اسم التاب"], ["<link>", "بيجيب ملف CSS"], ["<body>", "جسم الصفحة"]],
+  [["<h1> <h2> <h3>", "عناوين كبير ← صغير"], ["<p>", "فقرة"], ["<b>", "كلام تقيل"], ["<br>", "سطر جديد"]],
+  [["<ul>", "لستة بنقط"], ["<ol>", "لستة بأرقام"], ["<li>", "حاجة في اللستة"]],
+  [["<a href>", "لينك"], ["target=\"_blank\"", "يفتح في تاب جديد"], ["<img src alt>", "صورة ووصفها"]],
+  [["<header>", "الهيدر فوق"], ["<nav>", "القايمة"], ["<section>", "قسم"], ["<main>", "المحتوى الأساسي"], ["<footer>", "الفوتر تحت"], ["<div>", "صندوق"], ["<span>", "حتة جوه سطر"], ["class", "اسم العيلة"], ["id", "الرقم القومي"]],
+  [["<input>", "خانة كتابة"], ["<button>", "زرار"], ["<form>", "فورم"], ["onclick", "لما حد يدوس"]],
+  [["<iframe>", "شباك على موقع تاني"], ["<script>", "ملف JavaScript"], ["<!-- -->", "تعليق سري"]],
+  [["🏆", "بطل HTML!"]],
+];
+
+// ---------- saving progress (same idea as the stamps on the website) ----------
+function getDone() { return JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); }
+function markDone(n) {
+  let done = getDone();
+  if (done.includes(n)) return;          // already finished before: nothing new
+  done.push(n);
+  localStorage.setItem(SAVE_KEY, JSON.stringify(done));
+  if (window.confetti) confetti({ particleCount: 140, spread: 80, colors: ["#A51C24", "#1E8C8A", "#F2B33D", "#1F2F4F"] });
+  drawStations();
+  drawDictionary();
+  let banner = document.getElementById("done-banner");
+  if (banner) banner.classList.add("show");
+  if (done.length == 9) setTimeout(showCert, 900);   // all 9 stars: certificate time!
+}
+
+let current = 0;
+
+function drawStations() {
+  let done = getDone();
+  document.getElementById("score").innerText = done.length;
+  let nav = document.getElementById("stations");
+  nav.innerHTML = "";
+  ICONS.forEach((icon, n) => {
+    let b = document.createElement("button");
+    b.className = "station" + (done.includes(n) ? " done" : "") + (n == current ? " here" : "");
+    b.innerHTML = icon + (n ? "<span>" + n + "</span>" : "");
+    b.title = n ? "محطة " + n : "البداية";
+    b.onclick = () => openLesson(n);
+    nav.appendChild(b);
+  });
+}
+
+function drawDictionary() {
+  let box = document.getElementById("dict");
+  if (!box) return;
+  let done = getDone();
+  box.innerHTML = "";
+  DICT.forEach((items, n) => items.forEach(([tag, meaning]) => {
+    let d = document.createElement("div");
+    d.className = done.includes(n) ? "" : "locked";
+    d.innerHTML = "<code></code> " + meaning;
+    d.querySelector("code").textContent = done.includes(n) ? tag : "🔒";
+    box.appendChild(d);
+  }));
+}
+
+function openLesson(n) {
+  current = n;
+  let main = document.getElementById("lesson");
+  main.innerHTML = "";
+  main.appendChild(document.getElementById("lesson-" + n).content.cloneNode(true));
+
+  if (n > 0) {
+    let banner = document.createElement("div");
+    banner.className = "done-banner" + (getDone().includes(n) ? " show" : "");
+    banner.id = "done-banner";
+    banner.innerHTML = "<span>⭐ برافو! خلصت المحطة دي</span>";
+    if (n < 9) {
+      let next = document.createElement("button");
+      next.className = "btn btn-red";
+      next.innerText = "المحطة الجاية ←";
+      next.onclick = () => openLesson(n + 1);
+      banner.appendChild(next);
+    } else {
+      let c = document.createElement("button");
+      c.className = "btn btn-red";
+      c.innerText = "🏅 شوف الشهادة";
+      c.onclick = showCert;
+      banner.appendChild(c);
+    }
+    main.appendChild(banner);
+  }
+  main.appendChild(document.getElementById("dictionary").content.cloneNode(true));
+
+  main.querySelectorAll("pre[data-code]").forEach(pre => pre.innerHTML = highlight(CODE[pre.dataset.code]));
+  main.querySelectorAll(".pg").forEach(makePlayground);
+  if (GAMES[n]) GAMES[n]();
+  drawStations();
+  drawDictionary();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---------- colour the code (pink tags, blue attributes, yellow values, grey comments) ----------
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function highlight(code) {
+  let out = "", last = 0;
+  let re = /<!--[\s\S]*?-->|<\/?[!a-zA-Z][^>]*>/g, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    let tok = m[0];
+    if (tok.startsWith("<!--")) {
+      out += '<span class="c">' + esc(tok) + "</span>";
+    } else {
+      let inner = esc(tok).replace(/([\w-]+)=(&quot;|")([^"]*)"/g, (all, a, q, v) => '<span class="at">' + a + '</span>=<span class="s">"' + v + '"</span>');
+      inner = inner.replace(/^(&lt;\/?[!\w]+)/, '<span class="t">$1</span>').replace(/(\/?&gt;)$/, '<span class="t">$1</span>');
+      out += inner;
+    }
+    last = m.index + tok.length;
+  }
+  return out + esc(code.slice(last));
+}
+
+// ---------- the live editor ----------
+function makePlayground(el) {
+  let key = el.dataset.start, checkKey = el.dataset.check;
+  let saved = localStorage.getItem(SAVE_KEY + "-code-" + key);
+  el.innerHTML = `
+    <div class="playground">
+      <div><label>⌨️ اكتب هنا</label><textarea spellcheck="false"></textarea></div>
+      <div><label>👀 النتيجة (بنفس شكل موقعك)</label><iframe title="النتيجة"></iframe></div>
+    </div>
+    <ul class="checks"></ul>
+    <button class="btn btn-light">↺ ابدأ من الأول</button>`;
+  let ta = el.querySelector("textarea"), frame = el.querySelector("iframe"), list = el.querySelector(".checks");
+  if (el.dataset.tall) { ta.style.height = "420px"; frame.style.height = "420px"; }
+  ta.value = saved != null ? saved : START[key];
+
+  // Tab key writes 2 spaces instead of leaving the box
+  ta.addEventListener("keydown", e => {
+    if (e.key == "Tab") { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); update(); }
+  });
+  el.querySelector(".btn-light").onclick = () => { ta.value = START[key]; update(); };
+
+  function update() {
+    let code = ta.value;
+    localStorage.setItem(SAVE_KEY + "-code-" + key, code);
+    // <base> makes images/... and css/style.css point at the real public folder
+    frame.srcdoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="${WEBSITE}">
+      <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="css/style.css"><style>body{padding:10px}main{padding:10px}</style></head><body>${code}</body></html>`;
+    let doc = new DOMParser().parseFromString(code, "text/html");
+    let allOk = true;
+    list.innerHTML = "";
+    for (let [text, test, mode] of CHECKS[checkKey]) {
+      let ok = false;
+      try { ok = mode == "raw" ? test(code) : test(doc); } catch (e) { ok = false; }
+      let li = document.createElement("li");
+      li.innerHTML = esc(text).replace(/(&lt;.*?&gt;)/g, "<code>$1</code>");   // tags shown as code so RTL doesn't scramble them
+      if (ok) li.className = "ok"; else allOk = false;
+      list.appendChild(li);
+    }
+    if (allOk) markDone(current);
+  }
+  let timer;
+  ta.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 300); });
+  update();
+}
+
+// ---------- the mini games ----------
+const GAMES = {
+  // 1) tag anatomy + fix-the-tag quiz
+  1() {
+    let seen = new Set();
+    document.querySelectorAll("#anatomy button").forEach(b => b.onclick = () => {
+      b.classList.add("seen");
+      seen.add(b.className);
+      document.getElementById("anatomy-msg").innerText = b.dataset.info;
+    });
+    quizGame(document.getElementById("fix-game"), [
+      { code: "<p>القلة بتبرد المية<p>", choices: ["تاج القفل ناقصه /", "الكلام لازم يبقى إنجليزي", "مفيش غلط"], answer: 0,
+        why: "تاج القفل لازم يبقى </p> بالشرطة." },
+      { code: "<h2>الخيامية</h3>", choices: ["مفيش غلط", "الفتح h2 والقفل h3: لازم يبقوا زي بعض", "ناقص alt"], answer: 1,
+        why: "اللي يتفتح h2 يتقفل </h2>." },
+      { code: "<b>تعرف إن…</b>", choices: ["ناقص شرطة في الأول", "لازم يبقى h1", "مفيش غلط ✔"], answer: 2,
+        why: "ده تاج سليم: فتح، كلام، قفل." },
+      { code: "<img src=\"images/logo.webp\" alt=\"الشعار\"></img>", choices: ["img مالهاش قفل، مش محتاجين </img>", "مفيش غلط", "لازم يبقى <image>"], answer: 0,
+        why: "img طوبة مصمتة: حتة واحدة من غير قفل." },
+    ], () => markDone(1));
+  },
+
+  // 2) build the skeleton in order
+  2() {
+    const order = ['<!DOCTYPE html>', '<html lang="ar" dir="rtl">', '<head>', '  <title>الفخار</title>', '</head>',
+                   '<body>', '  <h1>الفخار</h1>', '</body>', '</html>'];
+    let step = 0, built = document.getElementById("built"), box = document.getElementById("lines"), msg = document.getElementById("order-msg");
+    let mixed = [...order].sort(() => Math.random() - 0.5);
+    mixed.forEach(line => {
+      let b = document.createElement("button");
+      b.textContent = line.trim();
+      b.onclick = () => {
+        if (line == order[step]) {
+          step++;
+          b.remove();
+          built.innerHTML = highlight(order.slice(0, step).join("\n"));
+          msg.innerText = "👏 صح!";
+          if (step == order.length) { msg.innerText = "🎉 برافو! بنيت هيكل الصفحة زي المحترفين!"; markDone(2); }
+        } else {
+          b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+          msg.innerText = step == 0 ? "فكّر: إيه أول سطر في أي صفحة؟" : "لأ… إيه اللي المفروض ييجي بعد " + order[step - 1].trim() + "؟";
+        }
+      };
+      box.appendChild(b);
+    });
+    if (getDone().includes(2)) built.innerHTML = highlight(order.join("\n"));
+  },
+
+  // 4) ul or ol?
+  4() {
+    const items = [["خطوات عمل الفخار", "ol"], ["أماكن الخيامية في مصر", "ul"], ["الشهور القبطية بالترتيب", "ol"],
+                   ["حاجات في شنطة المدرسة", "ul"], ["خطوات تعمل بيها شاي", "ol"]];
+    let right = 0, box = document.getElementById("sorter");
+    items.forEach(([text, ans]) => {
+      let row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML = "<b>" + text + "</b>";
+      ["ul", "ol"].forEach(kind => {
+        let b = document.createElement("button");
+        b.className = "choice";
+        b.textContent = kind == "ul" ? "ul • نقط" : "ol 1. أرقام";
+        b.onclick = () => {
+          if (kind == ans) {
+            row.querySelectorAll("button").forEach(x => x.disabled = true);
+            b.classList.add("right");
+            right++;
+            document.getElementById("sorter-msg").innerText = right == items.length ? "🎉 كلهم صح! يلا على التحدي" : "👏 صح";
+          } else {
+            b.classList.add("wrong");
+            document.getElementById("sorter-msg").innerText = "فكّر: الترتيب هنا مهم ولا لأ؟";
+          }
+        };
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    });
+  },
+
+  // 5) find qulla.svg through the folders
+  5() {
+    const tree = {
+      "📁 public": { "📁 css": { "📄 style.css": null }, "📁 js": { "📄 quiz.js": null },
+        "📁 images": { "🖼️ logo.webp": null, "📁 icons": { "🖼️ loom.svg": null, "🖼️ qulla.svg": null, "🖼️ copper.svg": null } }, "📄 pottery.html": null }
+    };
+    let path = [], box = document.getElementById("folders"), pathEl = document.getElementById("path"), msg = document.getElementById("folder-msg");
+    function show(node) {
+      box.innerHTML = "";
+      if (path.length) {
+        let back = document.createElement("button");
+        back.textContent = "⬅️ ارجع";
+        back.onclick = () => { path.pop(); show(path.reduce((n, k) => n[k], tree)); };
+        box.appendChild(back);
+      }
+      for (let name in node) {
+        let b = document.createElement("button");
+        b.textContent = name;
+        b.onclick = () => {
+          if (node[name]) { path.push(name); show(node[name]); return; }
+          if (name.includes("qulla")) {
+            let p = path.slice(1).concat(name).map(x => x.replace(/^\S+ /, "")).join("/");
+            pathEl.textContent = 'src="' + p + '"';
+            msg.innerText = "🎉 لقيتها! ده بالظبط اللي مكتوب في موقعك. (فولدر public هو نقطة البداية فمش بنكتبه)";
+          } else {
+            msg.innerText = "ده مش صورة القلة… دوّر تاني 🔍";
+          }
+        };
+        box.appendChild(b);
+      }
+      pathEl.textContent = path.slice(1).map(x => x.replace(/^\S+ /, "") + "/").join("") || "…";
+    }
+    show(tree);
+  },
+
+  // 6) where is each box?
+  6() {
+    const asks = ["header", "nav", "main", "footer", "section"];
+    let i = 0, q = document.getElementById("map-q"), msg = document.getElementById("map-msg");
+    q.innerHTML = "👆 دوس على الـ <code>&lt;" + asks[0] + "&gt;</code>";
+    document.querySelectorAll("#mock [data-tag]").forEach(el => el.onclick = (e) => {
+      e.stopPropagation();
+      if (i >= asks.length) return;
+      if (el.dataset.tag == asks[i]) {
+        el.classList.add("found");
+        i++;
+        msg.innerText = "👏 صح!";
+        if (i == asks.length) { q.innerText = "🎉 عرفت كل الصناديق!"; }
+        else q.innerHTML = "👆 دوس على الـ <code>&lt;" + asks[i] + "&gt;</code>";
+      } else {
+        msg.innerText = "لأ، ده الـ <" + el.dataset.tag + ">. جرّب تاني!";
+      }
+    });
+  },
+
+  // 8) bug hunt
+  8() {
+    const rounds = [
+      { lines: ["<ul>", "  <li>الأقصر</li>", "  <li>أسوان</li>", "<ul>"], bug: 3, why: "آخر سطر لازم يبقى </ul> عشان يقفل اللستة." },
+      { lines: ['<a href="pottery.html>الفخار</a>', '<h2>الحرف</h2>', '<p>حرف مصرية أصيلة</p>'], bug: 0, why: 'ناقص علامة " بعد pottery.html' },
+      { lines: ["<!-- ده تعليق -->", "<p>الألباستر بيعدّي النور</p>", "<!-- ده تعليق مش مقفول", "<h3>الأقصر</h3>"], bug: 2, why: "التعليق لازم يتقفل بـ --> وإلا كل اللي بعده هيستخبى!" },
+      { lines: ['<img src="images/logo.webp">', '<h1>مصري أصيل</h1>', '<p>منصة يوسف وليد</p>'], bug: 0, why: "الصورة ناقصها alt يوصفها." },
+    ];
+    let r = 0, title = document.getElementById("bug-title"), box = document.getElementById("bug-lines"), msg = document.getElementById("bug-msg");
+    function show() {
+      title.innerText = "🐞 جولة " + (r + 1) + " من " + rounds.length;
+      box.innerHTML = "";
+      rounds[r].lines.forEach((line, n) => {
+        let b = document.createElement("button");
+        b.innerHTML = highlight(line);
+        b.onclick = () => {
+          if (n == rounds[r].bug) {
+            b.classList.add("right");
+            msg.innerText = "🎯 مسكته! " + rounds[r].why;
+            r++;
+            box.querySelectorAll("button").forEach(x => x.disabled = true);
+            setTimeout(() => {
+              if (r < rounds.length) { msg.innerText = ""; show(); }
+              else { title.innerText = "🏆 مسكت كل الأخطاء!"; markDone(8); }
+            }, 1800);
+          } else {
+            b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+            msg.innerText = "السطر ده سليم… دوّر تاني!";
+          }
+        };
+        box.appendChild(b);
+      });
+    }
+    show();
+  },
+};
+
+// a reusable multiple-choice game
+function quizGame(box, questions, onWin) {
+  let i = 0;
+  function show() {
+    let q = questions[i];
+    box.innerHTML = '<p class="msg">سؤال ' + (i + 1) + " من " + questions.length + '</p><pre class="code"></pre><div></div><p class="msg"></p>';
+    box.querySelector("pre").innerHTML = highlight(q.code);
+    let row = box.querySelector("div"), msg = box.querySelectorAll(".msg")[1];
+    q.choices.forEach((c, n) => {
+      let b = document.createElement("button");
+      b.className = "choice";
+      b.textContent = c;
+      b.onclick = () => {
+        if (n == q.answer) {
+          b.classList.add("right");
+          row.querySelectorAll("button").forEach(x => x.disabled = true);
+          msg.innerText = "👏 صح! " + q.why;
+          let next = document.createElement("button");
+          next.className = "btn";
+          next.innerText = i + 1 < questions.length ? "السؤال الجاي ←" : "🎉 خلصت!";
+          next.onclick = () => { i++; if (i < questions.length) show(); else { box.innerHTML = '<p class="msg">🎉 برافو! صلحت كل التاجات.</p>'; onWin(); } };
+          box.appendChild(next);
+        } else {
+          b.classList.add("wrong");
+          msg.innerText = "مش دي… بص على الكود تاني 👀";
+        }
+      };
+      row.appendChild(b);
+    });
+  }
+  show();
+}
+
+function showCert() {
+  let missing = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => !getDone().includes(n));
+  if (missing.length) {
+    alert("🔨 فاضلك محطات: " + missing.join("، ") + "\nخلّصهم وخد الشهادة!");
+    return;
+  }
+  document.getElementById("cert-date").innerText = new Date().toLocaleDateString("ar-EG");
+  document.getElementById("cert").classList.add("show");
+  if (window.confetti) confetti({ particleCount: 250, spread: 120 });
+}
+function closeCert() { document.getElementById("cert").classList.remove("show"); }
+
+openLesson(0);
+</script>
+
+<footer style="text-align:center;padding:20px;background:var(--navy);color:var(--cream)">
+  الدرس الجاي: <a href="css.html" style="color:var(--yellow)">🎨 رحلة CSS — هنلوّن موقعنا!</a> &nbsp;·&nbsp; <a href="../public/index.html" style="color:var(--yellow)">افتح موقع مصري أصيل</a>
+</footer>
+</body>
+</html>

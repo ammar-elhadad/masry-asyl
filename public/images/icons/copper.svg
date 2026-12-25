@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- صينية نحاس منقوشة -->
+  <circle cx="32" cy="32" r="28" fill="#C77B30" stroke="#7A4314" stroke-width="3"/>
+  <circle cx="32" cy="32" r="20" fill="none" stroke="#F2C27B" stroke-width="2" stroke-dasharray="3 3"/>
+  <path d="M32 18 L36 28 L46 32 L36 36 L32 46 L28 36 L18 32 L28 28 Z" fill="#F2C27B" stroke="#7A4314" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="3" fill="#7A4314"/>
+</svg>

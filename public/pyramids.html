@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الأهرامات | مصري أصيل</title>
+  <link rel="icon" href="images/logo-small.webp">
+  <!-- الخط من جوجل (Cairo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== الهيدر ===== -->
+<header class="top">
+  <a class="brand" href="index.html">
+    <img src="images/logo-small.webp" alt="شعار مصري أصيل">
+    <span>مصري أصيل <small>Masry Aseel</small></span>
+  </a>
+  <nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="about.html">مين يوسف؟</a>
+    <a href="crafts.html" class="here">ورش الحرف التراثية</a>
+    <a href="creator.html">مساحة المبدع الصغير</a>
+    <a href="contact.html">تواصل معنا</a>
+  </nav>
+  <a class="btn" href="osta.html">🔨 اسأل الأسطى</a>
+</header>
+
+<section class="hero hero-small" style="background: #B8893E;">
+  <img class="hero-icon" src="images/generated/icons/pyramids.png" alt="">
+  <div>
+    <h1>الأهرامات</h1>
+    <p>إزاي المصريين القدماء بنوا أعظم مباني في التاريخ؟</p>
+  </div>
+</section>
+
+<main>
+  <h2>اعرف أكتر</h2>
+  <div class="box">
+    <ul>
+      <li>أول هرم في مصر هو هرم زوسر المدرّج في سقارة، والمهندس بتاعه اسمه إمحوتب.</li>
+      <li>الهرم الأكبر بتاع الملك خوفو كان طوله حوالي 146 متر.</li>
+      <li>اتبنى من أكتر من 2 مليون حجر!</li>
+      <li>العمال اللي بنوه كانوا عمال بياخدوا أجر، وكان ليهم قرية جنب الأهرامات.</li>
+      <li>الهرم الأكبر هو آخر عجيبة من عجايب الدنيا السبع القديمة لسه موجودة.</li>
+    </ul>
+  </div>
+
+  <h2>لعبة: ابني الهرم!</h2>
+  <div class="box">
+    <p>رتب الأهرامات من الأقدم للأحدث. كل ما تختار صح بتتبني طبقة.</p>
+    <div id="pyramid" class="pyramid"></div>
+    <p id="pyramid-msg" class="result"></p>
+    <div id="pyramid-choices"></div>
+  </div>
+
+  <h2>المصادر</h2>
+  <ul>
+    <li><a href="https://whc.unesco.org/en/list/86" target="_blank">اليونسكو: منف وجبانتها — منطقة الأهرامات</a></li>
+    <li><a href="https://ar.wikipedia.org/wiki/هرم_خوفو" target="_blank">هرم خوفو — ويكيبيديا</a></li>
+  </ul>
+  <p><a class="btn" href="crafts.html">← ارجع</a></p>
+</main>
+
+<!-- زرار الأسطى اللي في الركن -->
+<a href="osta.html" title="اسأل الأسطى"><img class="osta-btn" src="images/generated/osta/osta-avatar.png" alt="اسأل الأسطى"></a>
+
+<!-- ===== الفوتر ===== -->
+<footer>
+  <p>عمل الموقع ده <b>يوسف وليد</b> لمسابقة المبدع الصغير — وزارة الثقافة المصرية</p>
+  <p>
+    <a href="https://www.tiktok.com/@youssef.....waleed" target="_blank">تيك توك</a> ·
+    <a href="https://www.facebook.com/Youssiif.Waleed/" target="_blank">فيسبوك</a> ·
+    <a href="https://www.instagram.com/youssiif.waleed/" target="_blank">إنستجرام</a> ·
+    <a href="https://www.instagram.com/etkallem.arabi/" target="_blank">صفحة اتكلم عربي</a>
+  </p>
+</footer>
+
+<script src="js/stamps.js"></script>
+<script src="js/pyramid-game.js"></script>
+<script>
+  startPyramidGame();
+</script>
+
+</body>
+</html>

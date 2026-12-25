@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240">
+  <!-- حورس الصغير — رسمة مؤقتة لحد ما يوسف يرسم شخصيته بإيده -->
+  <defs>
+    <!-- خطوط غطاء الراس (النمس) أزرق ودهبي -->
+    <pattern id="nemes" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#D4A017"/>
+      <rect width="12" height="6" fill="#1F3A93"/>
+    </pattern>
+  </defs>
+
+  <!-- ظل -->
+  <ellipse cx="110" cy="230" rx="62" ry="8" fill="#000" opacity=".12"/>
+
+  <!-- رجلين -->
+  <path d="M92 208 v16 M128 208 v16 M84 226 h16 M120 226 h16" stroke="#E08A1E" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- جناح شمال (مرفوع بيسلم) وجناح يمين -->
+  <ellipse cx="44" cy="138" rx="20" ry="40" fill="#8A5A1F" stroke="#2B2118" stroke-width="3" transform="rotate(35 44 138)"/>
+  <ellipse cx="170" cy="168" rx="20" ry="38" fill="#8A5A1F" stroke="#2B2118" stroke-width="3" transform="rotate(-18 170 168)"/>
+
+  <!-- الجسم والبطن -->
+  <ellipse cx="110" cy="172" rx="60" ry="52" fill="#B7802A" stroke="#2B2118" stroke-width="3"/>
+  <ellipse cx="110" cy="182" rx="36" ry="34" fill="#F5E9C8"/>
+  <path d="M96 176 q6 6 12 0 M112 176 q6 6 12 0 M104 192 q6 6 12 0" stroke="#B7802A" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+  <!-- العقد الفرعوني (الأوسخ) -->
+  <path d="M66 140 Q110 178 154 140" stroke="#1FA4A0" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M72 150 Q110 184 148 150" stroke="#D4A017" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M80 160 Q110 188 140 160" stroke="#1F3A93" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+  <!-- الراس -->
+  <circle cx="110" cy="88" r="52" fill="#B7802A" stroke="#2B2118" stroke-width="3"/>
+
+  <!-- غطاء الراس (النمس) -->
+  <path d="M58 88 C58 28 162 28 162 88 L172 144 L148 144 L146 94 C140 66 80 66 74 94 L72 144 L48 144 Z"
+        fill="url(#nemes)" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M74 94 C80 66 140 66 146 94" stroke="#D4A017" stroke-width="7" fill="none"/>
+
+  <!-- العينين -->
+  <circle cx="93" cy="100" r="13" fill="#fff" stroke="#2B2118" stroke-width="2.5"/>
+  <circle cx="127" cy="100" r="13" fill="#fff" stroke="#2B2118" stroke-width="2.5"/>
+  <circle cx="95" cy="102" r="7" fill="#2B2118"/>
+  <circle cx="125" cy="102" r="7" fill="#2B2118"/>
+  <circle cx="97" cy="99" r="2.5" fill="#fff"/>
+  <circle cx="127" cy="99" r="2.5" fill="#fff"/>
+
+  <!-- علامة عين حورس تحت العين -->
+  <path d="M84 114 Q86 126 80 132" stroke="#1F3A93" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M136 114 Q134 126 140 132" stroke="#1F3A93" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <!-- خدود -->
+  <circle cx="80" cy="120" r="7" fill="#E9837A" opacity=".45"/>
+  <circle cx="140" cy="120" r="7" fill="#E9837A" opacity=".45"/>
+
+  <!-- المنقار -->
+  <path d="M101 112 H119 L110 130 Z" fill="#F2A93B" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M106 124 L110 130 L114 124" fill="#C0583A"/>
+</svg>

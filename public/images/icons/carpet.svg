@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- سجادة يدوي -->
+  <rect x="12" y="6" width="40" height="52" rx="2" fill="#A51C24" stroke="#5E0F14" stroke-width="2"/>
+  <rect x="17" y="11" width="30" height="42" fill="none" stroke="#F2B33D" stroke-width="2"/>
+  <path d="M32 18 L42 32 L32 46 L22 32 Z" fill="#1E8C8A" stroke="#F6EBD3" stroke-width="2"/>
+  <circle cx="32" cy="32" r="3" fill="#F2B33D"/>
+  <path d="M15 58 v4 M20 58 v4 M25 58 v4 M30 58 v4 M35 58 v4 M40 58 v4 M45 58 v4 M50 58 v4
+           M15 2 v4 M20 2 v4 M25 2 v4 M30 2 v4 M35 2 v4 M40 2 v4 M45 2 v4 M50 2 v4" stroke="#F6EBD3" stroke-width="2"/>
+</svg>

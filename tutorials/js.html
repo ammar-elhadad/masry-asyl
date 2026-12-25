@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>رحلة JavaScript مع الأسطى | مصري أصيل</title>
+  <link rel="icon" href="../public/images/logo-small.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #A51C24; --red-dark: #8A161D; --teal: #1E8C8A; --navy: #1F2F4F;
+      --cream: #F6EBD3; --yellow: #F2B33D; --white: #FFFDF8; --green: #3FA34D;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Cairo", sans-serif; background: var(--cream); color: var(--navy); line-height: 1.8; }
+    button, input, select { font-family: inherit; }
+
+    .bar {
+      background: repeating-conic-gradient(from 0deg at 85% 50%, var(--navy) 0deg 10deg, #2A3D63 10deg 20deg);
+      color: white; padding: 14px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .bar img { height: 60px; }
+    .bar h1 { margin: 0; font-size: 1.6rem; flex: 1; line-height: 1.3; }
+    .bar h1 small { display: block; font-size: 0.9rem; font-weight: 400; }
+    .score { background: var(--yellow); color: var(--navy); font-weight: 900; padding: 4px 16px; border-radius: 20px; }
+
+    .stations { display: flex; gap: 8px; padding: 14px 16px; overflow-x: auto; background: var(--white);
+      box-shadow: 0 2px 8px rgba(0,0,0,.08); position: sticky; top: 0; z-index: 5; }
+    .station { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; border: 3px dashed #bbb; background: var(--cream);
+      font-size: 1.6rem; cursor: pointer; position: relative; }
+    .station.here { border: 3px solid var(--yellow); box-shadow: 0 0 0 4px rgba(242,179,61,.3); }
+    .station.done { background: var(--navy); border: 3px solid var(--navy); }
+    .station.done::after { content: "✔"; position: absolute; bottom: -4px; left: -4px; background: var(--yellow); color: var(--navy);
+      width: 24px; height: 24px; border-radius: 50%; font-size: .85rem; line-height: 24px; font-weight: 900; }
+    .station span { position: absolute; top: -6px; right: -4px; background: var(--red); color: white; font-size: .7rem;
+      width: 20px; height: 20px; border-radius: 50%; line-height: 20px; }
+
+    main { max-width: 1000px; margin: 0 auto; padding: 16px 20px 60px; }
+    h2 { color: var(--red); font-size: 1.9rem; margin: 10px 0; }
+    h3 { margin: 24px 0 6px; }
+    .osta { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; }
+    .osta img { width: 70px; flex: 0 0 auto; }
+    .bubble { background: var(--white); border-radius: 18px; border-top-right-radius: 4px; padding: 12px 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08); font-size: 1.08rem; }
+    .bubble p { margin: 0 0 6px; }
+    .box { background: var(--white); border-radius: 14px; padding: 16px 20px; margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .tip { background: var(--yellow); border-radius: 14px; padding: 10px 18px; margin: 14px 0; }
+    .from-site { font-size: .9rem; color: var(--teal); font-weight: 700; margin-bottom: 4px; }
+
+    code, pre, textarea { font-family: Consolas, "Cairo", monospace; }
+    code { overflow-wrap: anywhere; background: #2B2B3C; color: #F8F8F2; padding: 1px 7px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; font-size: .95em; }
+    pre.code { background: #2B2B3C; color: #F8F8F2; padding: 14px 18px; border-radius: 12px; overflow-x: auto;
+      direction: ltr; text-align: left; font-size: 1rem; line-height: 1.7; margin: 6px 0 14px; }
+    .kw { color: #FF79C6; } .str { color: #F1FA8C; } .num { color: #BD93F9; } .c { color: #7C8DB5; font-style: italic; } .fn { color: #50FA7B; }
+    .t { color: #FF79C6; } .at { color: #8BE9FD; } .s { color: #F1FA8C; }
+
+    .btn { background: var(--teal); color: white; border: none; border-radius: 10px; padding: 9px 20px; font-size: 1rem;
+      font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-red { background: var(--red); }
+    .btn-light { background: var(--white); color: var(--navy); border: 2px solid var(--navy); }
+    .choice { background: var(--white); border: 2px solid var(--navy); border-radius: 10px; padding: 7px 16px; margin: 4px;
+      cursor: pointer; font-size: 1rem; }
+    .choice.right { background: #9BD69F; border-color: var(--green); }
+    .choice.wrong { background: #F3A79F; animation: shake .4s; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    .msg { font-weight: 700; min-height: 1.8em; margin: 6px 0; }
+
+    /* runner */
+    .playground { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+    .playground label { font-weight: 700; font-size: .95rem; }
+    .playground textarea { unicode-bidi: plaintext; width: 100%; height: 280px; direction: ltr; text-align: left; font-size: 1rem; padding: 12px;
+      border-radius: 12px; border: 3px solid var(--navy); background: #2B2B3C; color: #F8F8F2; resize: vertical; line-height: 1.6; }
+    .playground iframe { width: 100%; height: 230px; border: 3px solid var(--teal); border-radius: 12px; background: var(--cream); }
+    .console { background: #10131C; color: #9EF0A5; border-radius: 12px; padding: 12px 14px; min-height: 230px; margin: 0;
+      direction: ltr; text-align: left; white-space: pre-wrap; font-size: 1rem; border: 3px solid #444; }
+    .console.small { min-height: 0; margin-top: 6px; }
+    .console .err { color: #FF8A80; direction: rtl; text-align: right; display: block; font-family: "Cairo"; }
+    .console .err small { display: block; direction: ltr; text-align: left; font-family: Consolas, monospace; color: #c98; }
+    .run-row { margin: 6px 0; display: flex; gap: 6px; flex-wrap: wrap; }
+    .hint-box { background: #E8F4F4; border-right: 5px solid var(--teal); border-radius: 10px; padding: 8px 14px; display: none; }
+    .hint-box.show { display: block; }
+    .checks { list-style: none; padding: 0; margin: 6px 0; }
+    .checks li { padding: 4px 10px; border-radius: 8px; margin: 4px 0; background: #eee; }
+    .checks li.ok { background: #CDEBCF; }
+    .checks li::before { content: "⬜ "; } .checks li.ok::before { content: "✅ "; }
+
+    /* games */
+    .blocks { display: flex; flex-wrap: wrap; gap: 8px; direction: ltr; }
+    .blocks button { background: #D9B26F; border: 3px solid #A9823F; border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 1rem; position: relative; }
+    .blocks button i { position: absolute; top: -12px; left: -8px; background: var(--navy); color: white; font-style: normal;
+      font-size: .8rem; border-radius: 50%; width: 24px; height: 24px; line-height: 24px; display: none; }
+    .blocks.reveal button i { display: block; }
+    .machine { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 1.2rem; }
+    .machine .gear { background: var(--navy); color: white; border-radius: 14px; padding: 12px 18px; direction: ltr; font-family: Consolas, monospace; }
+    .layer-bar { height: 34px; background: #D9B26F; border: 2px solid #A9823F; margin: 10px auto; transition: width .3s; text-align: center; font-weight: 700; }
+    .qullas { font-size: 2rem; min-height: 50px; word-break: break-all; }
+    .journey { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 2rem; text-align: center; flex-wrap: wrap; }
+    .journey div { opacity: .3; transition: .3s; } .journey div.on { opacity: 1; transform: scale(1.2); }
+    .journey small { display: block; font-size: .8rem; }
+    .jsteps { list-style: none; padding: 0; }
+    .jsteps li { padding: 6px 12px; border-radius: 10px; margin: 4px 0; opacity: .45; }
+    .jsteps li.on { opacity: 1; background: #FCE7A8; font-weight: 700; }
+
+    .done-banner { display: none; background: var(--teal); color: white; border-radius: 14px; padding: 14px 20px; margin: 20px 0;
+      font-size: 1.2rem; font-weight: 700; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
+    .done-banner.show { display: flex; }
+    .dict { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+    .dict div { background: var(--white); border-radius: 10px; padding: 6px 12px; border-right: 5px solid var(--navy); }
+    .dict div.locked { opacity: .35; border-right-color: #bbb; }
+    .cert { display: none; position: fixed; inset: 0; background: rgba(31,47,79,.85); z-index: 20; align-items: center; justify-content: center; padding: 20px; }
+    .cert.show { display: flex; }
+    .cert .paper { background: var(--white); border: 10px solid var(--navy); outline: 4px solid var(--yellow); border-radius: 20px;
+      max-width: 560px; text-align: center; padding: 26px; }
+    .cert .paper img { width: 120px; }
+    .cert h2 { font-size: 2.2rem; margin: 0; }
+
+    @media (max-width: 760px) {
+      .playground { grid-template-columns: 1fr; }
+      .bar h1 { font-size: 1.25rem; }
+      h2 { font-size: 1.5rem; }
+    }
+    @media print { .bar, .stations, main, footer { display: none; } .cert { position: static; background: none; } }
+  </style>
+</head>
+<body>
+
+<div class="bar">
+  <img src="../public/images/logo.webp" alt="شعار مصري أصيل">
+  <h1>رحلة JavaScript مع الأسطى ⚡ <small>اتعلم إزاي الأسئلة والألعاب والشات في موقعك بيشتغلوا… واكتبهم بإيدك!</small></h1>
+  <div class="score">⭐ <span id="score">0</span> / 9</div>
+</div>
+
+<nav class="stations" id="stations"></nav>
+<main id="lesson"></main>
+
+<div class="cert" id="cert">
+  <div class="paper">
+    <img src="../public/images/logo.webp" alt="">
+    <h2>شهادة مبرمج JavaScript ⚡</h2>
+    <p style="font-size:1.2rem">الشهادة دي لـ <b>يوسف وليد</b><br>عشان خلص رحلة JavaScript التسع محطات،<br>وبقى يقدر يخلّي موقع «مصري أصيل» يتحرك ويلعب ويتكلم!</p>
+    <p>🏅 HTML ✔ &nbsp; 🎨 CSS ✔ &nbsp; ⚡ JavaScript ✔</p>
+    <p>✍️ الأسطى — <span id="cert-date"></span></p>
+    <button class="btn" onclick="window.print()">🖨️ اطبع الشهادة</button>
+    <button class="btn btn-light" onclick="closeCert()">رجوع</button>
+  </div>
+</div>
+
+<!-- ======================= LESSONS ======================= -->
+
+<template id="lesson-0">
+  <h2>أهلًا يا مبرمج! ⚡</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="الأسطى">
+    <div class="bubble"><p>بنينا البيت بـ HTML 🧱 ودهنّاه بـ CSS 🎨. النهارده هندخّل <b>الكهربا</b>!</p>
+      <p>JavaScript هي اللي بتخلي موقعك <b>يفكّر ويتحرك</b>: تصحح الأسئلة، تدّيك ختم، تبني الهرم، تلوّن الخيامية، وتبعت سؤالك للأسطى.</p></div>
+  </div>
+  <div class="box">
+    <p>📁 كل الـ JavaScript بتاع موقعك في فولدر <code>js</code>:</p>
+    <p><code>stamps.js</code> الأختام &nbsp;·&nbsp; <code>quiz.js</code> الأسئلة &nbsp;·&nbsp; <code>pyramid-game.js</code> لعبة الهرم &nbsp;·&nbsp;
+       <code>khayamiya-game.js</code> لعبة الخيامية &nbsp;·&nbsp; <code>coptic-month.js</code> الشهر القبطي &nbsp;·&nbsp; <code>chat.js</code> الشات مع الأسطى</p>
+    <p>والصفحات بتناديهم بـ <code>&lt;script src="js/quiz.js"&gt;</code> اللي اتعلمناه في رحلة HTML.</p>
+  </div>
+  <div class="tip">🖥️ في المحطات دي هتكتب كود <b>بجد</b> وتدوس <b>▶ شغّل</b>. الكمبيوتر هينفّذه على طول! ولو غلطت، الأسطى هيقولك الغلطة فين بالعربي.</div>
+  <button class="btn btn-red" onclick="openLesson(1)" style="font-size:1.2rem">يلا نشغّل الكهربا! ←</button>
+</template>
+
+<!-- 1 -->
+<template id="lesson-1">
+  <h2>١. العلب: المتغيّرات 📦</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>المتغيّر (variable) زي <b>علبة ليها اسم</b>: بنحط فيها حاجة ونرجعلها بعدين.</p>
+      <p><code>let</code> = اعمل علبة جديدة (ممكن نغيّر اللي جواها). <code>const</code> = علبة مقفولة مش هتتغيّر.<br>
+      الكلام لازم يبقى بين علامتين <code>"…"</code> (اسمه string)، والأرقام من غير علامات.<br>
+      و <code>+</code> بيجمع الأرقام، وبيلزق الكلام في بعض!</p></div>
+  </div>
+  <div class="from-site">من ملفات موقعك:</div>
+  <pre class="code" data-code="vars"></pre>
+  <div class="tip">🖥️ <code>console.log(…)</code> بيكتب في «الشاشة السودا» بتاعة المبرمج. الزوار مش بيشوفوها، بس انت بتشوف فيها اللي بيحصل. (في المتصفح بتفتحها بـ F12)</div>
+
+  <h3>🎮 تسخين: العلبة فيها إيه؟</h3>
+  <div class="box" id="warm"></div>
+
+  <h3>🛠️ تحدي: علبتين وجملة</h3>
+  <div class="runner" data-key="vars"></div>
+</template>
+
+<!-- 2 -->
+<template id="lesson-2">
+  <h2>٢. «لو»… يبقى: الشروط 🔀</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p><code>if</code> يعني «لو». الكمبيوتر بيسأل سؤال، ولو الإجابة <b>آه</b> (true) بينفّذ اللي جوه القوسين. و <code>else</code> يعني «غير كده».</p>
+      <p>ده بالظبط اللي بيقرر تاخد الختم ولا لأ في موقعك!</p></div>
+  </div>
+  <div class="from-site">من quiz.js:</div>
+  <pre class="code" data-code="ifs"></pre>
+  <div class="box">
+    <p><code>==</code> يساوي &nbsp;·&nbsp; <code>&gt;</code> أكبر &nbsp;·&nbsp; <code>&gt;=</code> أكبر أو يساوي &nbsp;·&nbsp; <code>&lt;</code> أصغر</p>
+    <p><code>!</code> «مش» (زي <code>if (!stamps.includes(name))</code> = لو الختم <b>مش</b> موجود) &nbsp;·&nbsp; <code>&amp;&amp;</code> «و» &nbsp;·&nbsp; <code>||</code> «أو»</p>
+  </div>
+
+  <h3>🎮 تسخين: هياخد الختم؟</h3>
+  <p>القاعدة في موقعك: <code>if (score &gt;= total - 1)</code> يعني لو غلط في سؤال واحد بس أو مغلطش خالص.</p>
+  <div class="box" id="warm"></div>
+
+  <h3>🛠️ تحدي: انت اللي تقرر!</h3>
+  <p><code>score</code> و <code>total</code> جايين جاهزين من اللعبة. الأسطى هيجرّب كودك بنتايج مختلفة عشان يتأكد إنه صح في كل الحالات 🕵️</p>
+  <div class="runner" data-key="ifs"></div>
+</template>
+
+<!-- 3 -->
+<template id="lesson-3">
+  <h2>٣. اللستات واللفّ 🔁</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>اللستة (array) علبة فيها <b>كذا حاجة بالترتيب</b>، بين قوسين <code>[ ]</code>. كل حاجة ليها رقم (index)، و<b>العد بيبدأ من 0</b> مش من 1!</p>
+      <p><code>for (let name of list)</code> = «لفّ على كل حاجة في اللستة»: الكود اللي جوه بيشتغل مرة لكل حاجة. كده بنعمل زراير الأسئلة وأحجار الهرم من غير ما نكتب كل واحد لوحده.</p></div>
+  </div>
+  <div class="from-site">من pyramid-game.js و stamps.js:</div>
+  <pre class="code" data-code="arrays"></pre>
+  <div class="tip">🧶 وفي لعبة الخيامية بنلف بطريقة تانية: <code>for (let row = 0; row &lt; size; row++)</code> يعني «عِدّ من 0، وطول ما row أصغر من 8 زوّد واحد». مرتين جوه بعض = 8 × 8 = 64 مربع!</div>
+
+  <h3>🎮 تسخين: دوس على الحجر!</h3>
+  <div class="box">
+    <p class="msg" id="idx-q"></p>
+    <div class="blocks" id="blocks"></div>
+    <p class="msg" id="idx-msg"></p>
+  </div>
+
+  <h3>🛠️ تحدي: نادي على كل الحرف</h3>
+  <p>لستة <code>crafts</code> جاهزة فيها حرف موقعك. الأسطى هيجرب كودك بلستة تانية كمان!</p>
+  <div class="runner" data-key="arrays"></div>
+</template>
+
+<!-- 4 -->
+<template id="lesson-4">
+  <h2>٤. المكن: الـ function 🛠️</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>الـ function زي <b>مكنة</b>: بنبنيها مرة واحدة ونديها اسم، وبعدين نشغّلها كل ما نحتاجها. بندخّل فيها حاجات (اسمها parameters) و<code>return</code> بيطلّع النتيجة.</p>
+      <p><code>addStamp("الفخار")</code> بتشغّل مكنة الأختام، و <code>startQuiz(…)</code> بتشغّل مكنة الأسئلة.</p></div>
+  </div>
+  <div class="from-site">من stamps.js:</div>
+  <pre class="code" data-code="functions"></pre>
+
+  <h3>🎮 مكنة عرض الهرم</h3>
+  <p>في لعبة الهرم، كل طبقة أصغر من اللي تحتها. دي المكنة اللي بتحسب العرض (من <code>pyramid-game.js</code>):</p>
+  <pre class="code" data-code="machine"></pre>
+  <div class="box">
+    <div class="machine">
+      <span>level =</span> <input type="range" id="m-in" min="0" max="4" value="0"> <b id="m-in-v">0</b>
+      <span class="gear">layerWidth(<span id="m-arg">0</span>)</span> ⟵ <b id="m-out"></b>
+    </div>
+    <div class="layer-bar" id="m-bar"></div>
+  </div>
+
+  <h3>🛠️ تحدي: ابني مكنة رسالة النتيجة</h3>
+  <div class="runner" data-key="functions"></div>
+</template>
+
+<!-- 5 -->
+<template id="lesson-5">
+  <h2>٥. الكائنات: سؤال في علبة 🗃️</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>الكائن (object) علبة بين <code>{ }</code> فيها <b>أدراج ليها أسامي</b>: <code>اسم: قيمة</code>. بنفتح الدرج بالنقطة: <code>q.answer</code>.</p>
+      <p>كل سؤال في موقعك كائن فيه 3 أدراج: السؤال، والاختيارات (لستة!)، والإجابة. وكل الأسئلة لستة من الكائنات.</p></div>
+  </div>
+  <div class="from-site">من صفحة الفخار (pottery.html):</div>
+  <pre class="code" data-code="objects"></pre>
+  <div class="tip">📅 ونفس الفكرة في <code>coptic-month.js</code>: <code>{ name: "توت", month: 9, day: 11 }</code> وفي أختام مساحة المبدع: <code>{ name: "الفخار", icon: "qulla.svg" }</code></div>
+
+  <h3>🎮 تسخين: افتح الدرج</h3>
+  <div class="box" id="warm"></div>
+
+  <h3>🛠️ تحدي: اكتب أسئلة… وشوفها شغالة بـ quiz.js بتاع موقعك!</h3>
+  <p>اكتب لستة <code>questions</code> فيها سؤالين على الأقل عن أي حرفة. لما تدوس ▶ هنشغّل عليها <code>startQuiz</code> الحقيقية من موقعك. جرّب تجاوب!</p>
+  <div class="runner" data-key="objects"></div>
+</template>
+
+<!-- 6 -->
+<template id="lesson-6">
+  <h2>٦. إيد جوه الصفحة: الـ DOM 🖐️</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>JavaScript تقدر تمسك أي حاجة في صفحة الـ HTML وتغيّرها:</p>
+      <p><code>document.getElementById("result")</code> بيجيب العنصر اللي <code>id</code> بتاعه result (فاكر id = الرقم القومي؟ 🪪)<br>
+      <code>.innerText</code> يغيّر الكلام &nbsp;·&nbsp; <code>.innerHTML</code> يحط HTML &nbsp;·&nbsp; <code>.style.background</code> يغيّر اللون &nbsp;·&nbsp; <code>.className</code> يغيّر الـ class<br>
+      <code>document.createElement("button")</code> يعمل عنصر جديد، و <code>.appendChild(…)</code> يحطه جوه عنصر تاني.</p></div>
+  </div>
+  <div class="from-site">من quiz.js و khayamiya-game.js:</div>
+  <pre class="code" data-code="dom"></pre>
+
+  <h3>🎮 تسخين: السطر ده بيعمل إيه؟</h3>
+  <div class="box" id="warm"></div>
+
+  <h3>🛠️ تحدي: غيّر الصفحة بالكود</h3>
+  <div class="runner" data-key="dom"></div>
+</template>
+
+<!-- 7 -->
+<template id="lesson-7">
+  <h2>٧. لما حد يدوس: الأحداث 👆</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p><code>button.onclick = function () { … }</code> معناها: «<b>لما حد يدوس</b> على الزرار، شغّل الكود ده». الكود مش بيشتغل على طول… بيستنى الدوسة!</p>
+      <p>وممكن نكتبها في الـ HTML نفسه: <code>&lt;button onclick="pickColor('#A51C24')"&gt;</code> زي ألوان لعبة الخيامية.</p></div>
+  </div>
+  <div class="from-site">من pyramid-game.js و creator.html:</div>
+  <pre class="code" data-code="events"></pre>
+
+  <h3>🎮 جرّب: مصنع القلل</h3>
+  <div class="box">
+    <button class="btn btn-red" id="q-btn">🏺 اعمل قلة</button> &nbsp; <b>عدد القلل: <span id="q-count">0</span></b>
+    <div class="qullas" id="q-row"></div>
+    <pre class="code" data-code="qulla"></pre>
+  </div>
+
+  <h3>🛠️ تحدي: عدّاد بإيدك</h3>
+  <div class="runner" data-key="events"></div>
+</template>
+
+<!-- 8 -->
+<template id="lesson-8">
+  <h2>٨. ذاكرة المتصفح 💾</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>إزاي موقعك بيفتكر أختامك حتى لو قفلت الصفحة؟ <code>localStorage</code> زي <b>خزنة صغيرة</b> جوه المتصفح:</p>
+      <p><code>localStorage.setItem("اسم", كلام)</code> = احفظ &nbsp;·&nbsp; <code>localStorage.getItem("اسم")</code> = هات (ولو مفيش بيرجع <code>null</code> = ولا حاجة)</p>
+      <p>الخزنة بتشيل <b>كلام بس</b>، فبنحوّل اللستة لكلام بـ <code>JSON.stringify</code>، ونرجّعها لستة بـ <code>JSON.parse</code>.</p></div>
+  </div>
+  <div class="from-site">ده ملف stamps.js كله:</div>
+  <pre class="code" data-code="storage"></pre>
+
+  <h3>🎮 جرّب: الأسطى هيفتكرك!</h3>
+  <div class="box">
+    <p class="msg" id="mem-hello"></p>
+    <input id="mem-name" placeholder="اكتب اسمك الأول" maxlength="20" style="font-size:1rem;padding:6px 10px;border-radius:8px;border:2px solid var(--navy)">
+    <button class="btn" id="mem-save">💾 احفظ</button>
+    <button class="btn btn-light" onclick="location.reload()">🔄 اعمل Refresh للصفحة</button>
+    <p><small>احفظ اسمك، واعمل Refresh… ولسه الأسطى فاكرك! (الاسم بيفضل على جهازك بس)</small></p>
+  </div>
+
+  <h3>🛠️ تحدي: احفظ حرفك المفضلة</h3>
+  <div class="runner" data-key="storage"></div>
+</template>
+
+<!-- 9 -->
+<template id="lesson-9">
+  <h2>٩. الأسطى بيرد إزاي؟ + التحدي الكبير 🔨🏆</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>ده الكود اللي انت بدأت تكتبه في أول شات بوت! <code>fetch</code> بيبعت سؤالك لـ <code>app.py</code>، و <code>await</code> يعني «<b>استنى</b> لحد ما الرد يوصل» زي ما بتستنى رد على رسالة.</p>
+      <p>و <code>try</code> / <code>catch</code> = «جرّب… ولو حصلت مشكلة اعمل كده بدل ما الصفحة تبوظ».</p></div>
+  </div>
+  <div class="from-site">من chat.js:</div>
+  <pre class="code" data-code="chat"></pre>
+
+  <h3>🎮 رحلة السؤال</h3>
+  <div class="box">
+    <div class="journey" id="journey">
+      <div>🧒<small>انت</small></div><div>💻<small>chat.js</small></div><div>🐍<small>app.py</small></div><div>🤖<small>الذكاء الاصطناعي</small></div><div>🔨<small>إجابة الأسطى</small></div>
+    </div>
+    <ol class="jsteps" id="jsteps"></ol>
+    <button class="btn" id="j-next">الخطوة الجاية ←</button>
+  </div>
+
+  <h3>🏆 التحدي الكبير: لعبة «فين اتعملت؟»</h3>
+  <p>اعمل لعبة كاملة: سؤال، وزراير مدن، وتصحيح، ونقط. هتستخدم <b>كل</b> اللي اتعلمته! لو احتجت، دوس 💡 مساعدة.</p>
+  <div class="runner" data-key="final" data-tall="1"></div>
+</template>
+
+<template id="dictionary">
+  <h3>📖 قاموس الـ JavaScript بتاعي</h3>
+  <p>كل ما تخلص محطة، الكلمات بتاعتها بتتفتح هنا.</p>
+  <div class="dict" id="dict"></div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+/* =========================================================
+   The tutorial engine
+   ========================================================= */
+const ICONS = ["⚡", "📦", "🔀", "🔁", "🛠️", "🗃️", "🖐️", "👆", "💾", "🔨"];
+const SAVE_KEY = "masryAseelJsLesson";
+const WEBSITE = new URL("../public/", location.href).href;
+
+// ---------- real code from the website ----------
+const CODE = {
+  vars:
+`let currentColor = "#A51C24";  // اللون اللي مختاره دلوقتي
+const size = 8;                // اللوحة 8 × 8 مربعات
+let score = 0;                 // عدد الإجابات الصح
+
+score = score + 1;             // دلوقتي score بقى 1
+
+let text = "جبت " + score + " من " + 4;   // "جبت 1 من 4"
+console.log(text);`,
+  ifs:
+`if (score >= total - 1) {
+  // لو غلط في سؤال واحد بس أو مغلطش خالص ياخد الختم
+  addStamp(craftName);
+} else {
+  result.innerHTML = "جبت " + score + " من " + total + ". جرب تاني!";
+}`,
+  arrays:
+`const pyramidSteps = [
+  "المصطبة",
+  "هرم زوسر المدرّج",
+  "الهرم المنحني",
+  "الهرم الأحمر",
+  "الهرم الأكبر"
+];
+
+pyramidSteps[0]          // "المصطبة"  ← العد بيبدأ من 0!
+pyramidSteps.length      // 5 ← عدد الحاجات
+
+for (let name of pyramidSteps) {
+  // الكود هنا بيشتغل 5 مرات، مرة لكل اسم
+}
+
+stamps.push(name);       // زوّد حاجة في آخر اللستة
+stamps.includes(name)    // موجودة؟ true (آه) أو false (لأ)`,
+  functions:
+`// بتجيب لستة الأختام اللي معاك
+function getStamps() {
+  let saved = localStorage.getItem("masryAseelStamps");
+  if (saved == null) {
+    return [];
+  }
+  return JSON.parse(saved);
+}
+
+// بتضيف ختم جديد (لو مش موجود قبل كده)
+function addStamp(name) {
+  let stamps = getStamps();
+  if (!stamps.includes(name)) {
+    stamps.push(name);
+  }
+}
+
+addStamp("الفخار");   // كده بنشغّل المكنة`,
+  machine:
+`function layerWidth(level) {
+  return 100 - level * 16;
+}`,
+  objects:
+`let questions = [
+  {
+    question: "الفخار بيتعمل من إيه؟",
+    choices: ["الطين", "البلاستيك", "الحديد"],
+    answer: "الطين"
+  },
+  {
+    question: "إيه اسم العجلة اللي الفخراني بيشكل عليها؟",
+    choices: ["الدولاب", "الموتور", "الشاكوش"],
+    answer: "الدولاب"
+  }
+];
+startQuiz("الفخار", questions);
+
+// جوه quiz.js بنفتح الأدراج كده:
+q.question     // "الفخار بيتعمل من إيه؟"
+q.choices[0]   // "الطين"
+q.answer       // "الطين"`,
+  dom:
+`let result = document.getElementById("result");
+result.innerHTML = "🎉 برافو! جبت " + score + " من " + total;
+
+// لعبة الخيامية: نلوّن مربع
+document.getElementById("cell-0-0").style.background = currentColor;
+
+// زرار جديد لكل اختيار
+let button = document.createElement("button");
+button.innerText = choice;
+button.className = "right";
+questionDiv.appendChild(button);`,
+  events:
+`button.onclick = function () {
+  choosePyramid(name, button);
+};
+
+// وفي الـ HTML:
+// <button onclick="pickColor('#A51C24')"></button>
+// <button onclick="makeBoard()">امسح وابدأ من الأول</button>`,
+  qulla:
+`let count = 0;
+let btn = document.getElementById("q-btn");
+
+btn.onclick = function () {
+  count = count + 1;
+  document.getElementById("q-count").innerText = count;
+  document.getElementById("q-row").innerText += "🏺";
+};`,
+  storage:
+`// بتجيب لستة الأختام اللي معاك
+function getStamps() {
+  let saved = localStorage.getItem("masryAseelStamps");
+  if (saved == null) {
+    return [];
+  }
+  return JSON.parse(saved);          // كلام ← لستة
+}
+
+// بتضيف ختم جديد (لو مش موجود قبل كده)
+function addStamp(name) {
+  let stamps = getStamps();
+  if (!stamps.includes(name)) {
+    stamps.push(name);
+    localStorage.setItem("masryAseelStamps", JSON.stringify(stamps));   // لستة ← كلام
+  }
+}`,
+  chat:
+`async function sendMessage() {
+  let input = document.getElementById("message");
+  let message = input.value.trim();
+  if (!message) return;   // لو مكتبش حاجة منعملش حاجة
+
+  addMessage(message, "me");
+  let waiting = addMessage("الأسطى بيفكر... 🤔", "osta");
+
+  try {
+    // نبعت السؤال للسيرفر بتاعنا (app.py)
+    let response = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: message })
+    });
+    let data = await response.json();
+    waiting.innerText = data.response;
+  } catch (error) {
+    waiting.innerText = "الأسطى نايم دلوقتي 😴 جرب كمان شوية.";
+  }
+}`
+};
+
+const CRAFTS = ["الخيامية", "السجاد اليدوي", "الفخار", "النقش على النحاس", "الأرابيسك", "الألباستر"];
+
+// ---------- runners: start code, how to run, and checks ----------
+const RUN = {
+  vars: {
+    type: "console",
+    expose: ["craft", "stamps"],
+    start:
+`// ١) اعمل علبة فيها اسم حرفة بتحبها
+let craft = "";
+
+// ٢) اعمل علبة فيها عدد الأختام اللي معاك
+let stamps = 0;
+
+// ٣) اطبع جملة زي: معايا 3 أختام وأحلى حرفة الفخار
+console.log("معايا " + stamps);
+`,
+    hints: ["حط اسم الحرفة بين العلامتين: <code>let craft = \"الفخار\";</code>",
+            "غيّر الصفر لرقم: <code>let stamps = 3;</code>",
+            "لزق الكلام بـ +: <code>console.log(\"معايا \" + stamps + \" أختام وأحلى حرفة \" + craft);</code>"],
+    checks: [
+      ["<code>craft</code> فيها اسم حرفة (كلام)", (c) => typeof c.main.ret?.craft == "string" && c.main.ret.craft.trim().length > 0],
+      ["<code>stamps</code> رقم أكبر من 0", (c) => typeof c.main.ret?.stamps == "number" && c.main.ret.stamps > 0],
+      ["الجملة اللي اتطبعت فيها اسم الحرفة وعدد الأختام", (c) => c.main.ret && c.main.out.some(l => l.includes(c.main.ret.craft) && c.main.ret.craft && l.includes(String(c.main.ret.stamps)))],
+    ]
+  },
+  ifs: {
+    type: "console",
+    inject: { score: 3, total: 4 },
+    start:
+`// score و total جايين جاهزين (متكتبش let score)
+console.log("جبت " + score + " من " + total);
+
+// لو score أكبر من أو يساوي total - 1  اطبع: 🎉 خدت الختم
+// غير كده اطبع: جرب تاني
+
+`,
+    hints: ["ابدأ بـ <code>if (score &gt;= total - 1) {</code> وبعدين اقفل القوس <code>}</code>",
+            "جوه القوسين: <code>console.log(\"🎉 خدت الختم\");</code>",
+            "بعد القوس: <code>} else {</code> وجواه <code>console.log(\"جرب تاني\");</code> وبعدين <code>}</code>"],
+    checks: [
+      ["لما score = 4 من 4 ← «خدت الختم»", (c) => c.run({ score: 4, total: 4 }).out.join("\n").includes("خدت الختم")],
+      ["لما score = 3 من 4 ← «خدت الختم»", (c) => c.run({ score: 3, total: 4 }).out.join("\n").includes("خدت الختم")],
+      ["لما score = 1 من 4 ← «جرب تاني» (ومش «خدت الختم»)", (c) => { let o = c.run({ score: 1, total: 4 }).out.join("\n"); return o.includes("جرب تاني") && !o.includes("خدت الختم"); }],
+      ["استخدمت <code>if</code> و <code>else</code>", (c) => /\bif\s*\(/.test(c.code) && /\belse\b/.test(c.code)],
+    ]
+  },
+  arrays: {
+    type: "console",
+    inject: { crafts: CRAFTS },
+    start:
+`// crafts لستة جاهزة فيها الحرف (متكتبش let crafts)
+
+// ١) لف على كل حرفة واطبعها في سطر لوحدها
+
+
+// ٢) اطبع: عندنا 6 حرف (بس خلي الكمبيوتر يعدّ بـ crafts.length)
+`,
+    hints: ["اللف: <code>for (let craft of crafts) {</code> ... <code>}</code>",
+            "جوه اللف: <code>console.log(\"🏺 \" + craft);</code>",
+            "بعد اللف: <code>console.log(\"عندنا \" + crafts.length + \" حرف\");</code>"],
+    checks: [
+      ["كل حرفة اتطبعت بالترتيب", (c) => { let o = c.main.out, i = 0; for (let k of CRAFTS) { i = o.findIndex((l, j) => j >= i && l.includes(k)); if (i < 0) return false; i++; } return true; }],
+      ["اتطبع عدد الحرف (6)", (c) => c.main.out.some(l => l.includes("6"))],
+      ["ولو اللستة فيها 3 بس، الكود برضه صح 🕵️", (c) => { let o = c.run({ crafts: ["التنورة", "الفانوس", "الكليم"] }).out; return o.some(l => l.includes("الكليم")) && o.some(l => l.includes("3")) && !o.some(l => l.includes("الفخار")); }],
+      ["استخدمت <code>for</code>", (c) => /\bfor\s*\(/.test(c.code)],
+    ]
+  },
+  functions: {
+    type: "console",
+    expose: ["stampMessage"],
+    start:
+`// ابني مكنة اسمها stampMessage
+// بتاخد score و total وبترجّع جملة زي: جبت 3 من 4
+
+function stampMessage(score, total) {
+
+}
+
+console.log(stampMessage(3, 4));
+console.log(stampMessage(5, 6));
+`,
+    hints: ["جوه المكنة لازم تستخدم <code>return</code> عشان تطلّع النتيجة",
+            "<code>return \"جبت \" + score + \" من \" + total;</code>"],
+    checks: [
+      ["stampMessage(3, 4) بترجّع «جبت 3 من 4»", (c) => norm(c.call("stampMessage", 3, 4)) == "جبت 3 من 4"],
+      ["stampMessage(5, 6) بترجّع «جبت 5 من 6»", (c) => norm(c.call("stampMessage", 5, 6)) == "جبت 5 من 6"],
+      ["stampMessage(0, 9) بترجّع «جبت 0 من 9» 🕵️", (c) => norm(c.call("stampMessage", 0, 9)) == "جبت 0 من 9"],
+      ["استخدمت <code>return</code>", (c) => /\breturn\b/.test(c.code)],
+    ]
+  },
+  objects: {
+    type: "page",
+    // the real quiz.js from the website; addStamp is switched off so test answers don't add stamps to the real site
+    libs: '<script src="js/stamps.js"><\/script><script src="js/quiz.js"><\/script><script>addStamp = function () {};<\/script>',
+    html: `<div class="box">
+  <div id="quiz"></div>
+  <p id="result" class="result"></p>
+</div>`,
+    after: 'window.__q = (typeof questions != "undefined") ? questions : null; if (window.__q) startQuiz("تجربة يوسف", questions);',
+    start:
+`let questions = [
+  {
+    question: "",
+    choices: ["", "", ""],
+    answer: ""
+  }
+];
+`,
+    hints: ["كل سؤال بين <code>{ }</code> وبعده فاصلة <code>,</code> لو في سؤال تاني بعده",
+            "الإجابة لازم تبقى مكتوبة <b>بالظبط</b> زي واحد من الاختيارات",
+            "مثال: <code>{ question: \"الخيامية بتتخيط إزاي؟\", choices: [\"بالإيد\", \"بالصمغ\"], answer: \"بالإيد\" }</code>"],
+    checks: [
+      ["<code>questions</code> لستة فيها سؤالين على الأقل", (c) => Array.isArray(c.w.__q) && c.w.__q.length >= 2],
+      ["كل سؤال فيه <code>question</code> مكتوب", (c) => Array.isArray(c.w.__q) && c.w.__q.length > 0 && c.w.__q.every(q => typeof q.question == "string" && q.question.trim())],
+      ["كل سؤال فيه اختيارين على الأقل", (c) => Array.isArray(c.w.__q) && c.w.__q.length > 0 && c.w.__q.every(q => Array.isArray(q.choices) && q.choices.filter(x => String(x).trim()).length >= 2)],
+      ["كل <code>answer</code> موجودة في الاختيارات", (c) => Array.isArray(c.w.__q) && c.w.__q.length > 0 && c.w.__q.every(q => q.answer && Array.isArray(q.choices) && q.choices.includes(q.answer))],
+    ]
+  },
+  dom: {
+    type: "page",
+    html: `<h1 id="title">مصري أصيل</h1>
+<div id="box" class="box"></div>`,
+    start:
+`// ١) هات العنوان وغيّر الكلام بتاعه لجملة فيها اسمك (يوسف)
+let title = document.getElementById("title");
+
+
+// ٢) غيّر لون العنوان (style.color)
+
+
+// ٣) اعمل <p> جديدة، اكتب فيها حاجة، اديها className = "did-you-know"، وحطها جوه الصندوق
+let box = document.getElementById("box");
+
+`,
+    hints: ["<code>title.innerText = \"موقع يوسف وليد\";</code>",
+            "<code>title.style.color = \"#1E8C8A\";</code>",
+            "<code>let p = document.createElement(\"p\");</code> ثم <code>p.innerText = \"💡 تعرف إن…\";</code> ثم <code>p.className = \"did-you-know\";</code> ثم <code>box.appendChild(p);</code>"],
+    checks: [
+      ["العنوان فيه كلمة «يوسف»", (c) => (c.d.getElementById("title")?.innerText || "").includes("يوسف")],
+      ["لون العنوان اتغيّر", (c) => !!c.d.getElementById("title")?.style.color],
+      ["فيه عنصر جديد جوه الصندوق (createElement + appendChild)", (c) => c.d.getElementById("box")?.children.length > 0 && /createElement/.test(c.code)],
+      ["العنصر الجديد ليه className وفيه كلام", (c) => { let e = c.d.getElementById("box")?.firstElementChild; return !!e && !!e.className && !!e.innerText.trim(); }],
+    ]
+  },
+  events: {
+    type: "page",
+    html: `<button id="btn" class="btn">🏺 دوس هنا</button>
+<p id="count" class="result">0</p>`,
+    start:
+`let count = 0;
+let btn = document.getElementById("btn");
+
+// لما حد يدوس على الزرار:
+//   زوّد count واحد
+//   واكتبه في #count
+
+`,
+    prepare: (c) => {
+      let b = c.d.getElementById("btn"), p = c.d.getElementById("count");
+      let before = p ? p.innerText.trim() : "";
+      if (b) { b.click(); b.click(); }
+      return { before, after: p ? p.innerText.trim() : "" };
+    },
+    hints: ["<code>btn.onclick = function () {</code> … <code>};</code>",
+            "جوه: <code>count = count + 1;</code>",
+            "وبعدها: <code>document.getElementById(\"count\").innerText = count;</code>"],
+    checks: [
+      ["قبل ما حد يدوس: لسه 0", (c) => c.facts.before == "0"],
+      ["بعد دوستين: بقى 2 🕵️", (c) => c.facts.after.includes("2")],
+      ["استخدمت <code>onclick</code>", (c) => /onclick|addEventListener/.test(c.code)],
+    ]
+  },
+  storage: {
+    type: "console",
+    start:
+`// ١) اعمل لستة فيها حرفتين أو أكتر بتحبهم
+let favorites = [];
+
+// ٢) احفظها في الخزنة باسم "myCrafts" (حوّلها لكلام الأول)
+
+
+// ٣) هاتها تاني من الخزنة، رجّعها لستة، واطبع عددها
+`,
+    hints: ["<code>let favorites = [\"الفخار\", \"الخيامية\"];</code>",
+            "<code>localStorage.setItem(\"myCrafts\", JSON.stringify(favorites));</code>",
+            "<code>let back = JSON.parse(localStorage.getItem(\"myCrafts\"));</code> ثم <code>console.log(back.length);</code>"],
+    checks: [
+      ["الخزنة فيها \"myCrafts\" لستة فيها حرفتين على الأقل", (c) => { try { let v = JSON.parse(localStorage.getItem("myCrafts")); return Array.isArray(v) && v.length >= 2; } catch (e) { return false; } }],
+      ["استخدمت <code>JSON.stringify</code> و <code>JSON.parse</code>", (c) => /JSON\.stringify/.test(c.code) && /JSON\.parse/.test(c.code)],
+      ["اتطبع عدد الحرف اللي رجعت من الخزنة", (c) => { try { let v = JSON.parse(localStorage.getItem("myCrafts")); return c.main.out.some(l => l.trim() == String(v.length) || l.includes(" " + v.length) || l.startsWith(v.length + " ")); } catch (e) { return false; } }],
+    ]
+  },
+  final: {
+    type: "page",
+    html: `<div class="box">
+  <h3 id="question"></h3>
+  <div id="answers"></div>
+  <p id="msg" class="result"></p>
+  <p id="score"></p>
+</div>`,
+    start:
+`// 🎮 لعبة «فين اتعملت؟»
+const places = [
+  { craft: "الألباستر", city: "الأقصر" },
+  { craft: "الخيامية", city: "القاهرة" },
+  { craft: "الفخار", city: "الفيوم" }
+];
+let score = 0;
+let answer = places[0];   // السؤال عن أول حرفة
+
+// ١) اكتب السؤال في #question:  الألباستر بيتعمل فين؟
+
+
+// ٢) function اسمها check(city):
+//    لو city == answer.city  ←  #msg «صح! 🎉» وزوّد score واكتبه في #score
+//    غير كده               ←  #msg «فكّر تاني 🤔»
+
+
+// ٣) لف على places، واعمل زرار لكل مدينة جوه #answers
+//    ولما حد يدوس عليه شغّل check(...)
+
+`,
+    prepare: (c) => {
+      let btns = [...(c.d.getElementById("answers")?.querySelectorAll("button") || [])];
+      let msg = () => c.d.getElementById("msg")?.innerText || "";
+      let wrong = btns.find(b => b.innerText.includes("الفيوم")), right = btns.find(b => b.innerText.includes("الأقصر"));
+      let afterWrong = "", afterRight = "", scoreText = "";
+      if (wrong) { wrong.click(); afterWrong = msg(); }
+      if (right) { right.click(); afterRight = msg(); scoreText = c.d.getElementById("score")?.innerText || ""; }
+      return { count: btns.length, afterWrong, afterRight, scoreText };
+    },
+    hints: ["١) <code>document.getElementById(\"question\").innerText = answer.craft + \" بيتعمل فين؟\";</code>",
+            "٢) <code>function check(city) {</code> وجواها <code>if (city == answer.city) { … } else { … }</code>",
+            "جوه الـ if: <code>score = score + 1;</code> و <code>document.getElementById(\"score\").innerText = \"النقط: \" + score;</code> و <code>document.getElementById(\"msg\").innerText = \"صح! 🎉\";</code>",
+            "٣) <code>for (let p of places) {</code> وجواها <code>let b = document.createElement(\"button\");</code> <code>b.className = \"btn\";</code> <code>b.innerText = p.city;</code>",
+            "وبعدها: <code>b.onclick = function () { check(p.city); };</code> و <code>document.getElementById(\"answers\").appendChild(b);</code> وبعدين اقفل اللف <code>}</code>"],
+    checks: [
+      ["السؤال فيه «الألباستر»", (c) => (c.d.getElementById("question")?.innerText || "").includes("الألباستر")],
+      ["فيه 3 زراير مدن", (c) => c.facts.count == 3],
+      ["لما ندوس على مدينة غلط ← مش «صح»", (c) => c.facts.count == 3 && !!c.facts.afterWrong && !c.facts.afterWrong.includes("صح")],
+      ["لما ندوس على «الأقصر» ← «صح»", (c) => c.facts.afterRight.includes("صح")],
+      ["النقط بقت 1", (c) => c.facts.scoreText.includes("1")],
+      ["استخدمت <code>function</code> و <code>for</code> و <code>if</code>", (c) => /\bfunction\b|=>/.test(c.code) && /\bfor\s*\(/.test(c.code) && /\bif\s*\(/.test(c.code)],
+    ]
+  }
+};
+
+const DICT = [
+  [],
+  [["let", "علبة جديدة"], ["const", "علبة مقفولة"], ["\"كلام\"", "string"], ["+", "جمع ولزق"], ["console.log()", "اطبع في الشاشة السودا"]],
+  [["if (…) { }", "لو"], ["else", "غير كده"], ["== > >= <", "مقارنة"], ["!", "مش"], ["&& ||", "و / أو"]],
+  [["[ … ]", "لستة"], ["list[0]", "أول حاجة (من 0!)"], [".length", "العدد"], ["for (… of …)", "لف على كل حاجة"], [".push()", "زوّد"], [".includes()", "موجودة؟"]],
+  [["function name() {}", "مكنة"], ["(score, total)", "parameters"], ["return", "طلّع النتيجة"]],
+  [["{ name: … }", "كائن بأدراج"], ["q.answer", "افتح الدرج"]],
+  [["getElementById", "هات العنصر"], [".innerText", "الكلام"], [".innerHTML", "HTML جوه"], [".style", "الشكل"], ["createElement", "عنصر جديد"], ["appendChild", "حطه جوه"]],
+  [["onclick", "لما حد يدوس"], ["function () { }", "الكود اللي هيستنى"]],
+  [["localStorage", "خزنة المتصفح"], ["setItem / getItem", "احفظ / هات"], ["JSON.stringify", "لستة ← كلام"], ["JSON.parse", "كلام ← لستة"], ["null", "ولا حاجة"]],
+  [["fetch", "ابعت للسيرفر"], ["await", "استنى الرد"], ["try / catch", "جرّب ولو باظت…"], ["🏆", "مبرمج JavaScript!"]],
+];
+
+// ---------- helpers ----------
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function norm(s) { return String(s ?? "").replace(/\s+/g, " ").trim(); }
+function hlJs(code) {
+  let out = "", last = 0, m;
+  let re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(let|const|function|if|else|for|of|return|new|async|await|try|catch|true|false|null)\b|\b(\d+(?:\.\d+)?)\b|\b([a-zA-Z_]\w*)(?=\s*\()/g;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    if (m[1]) out += '<span class="c">' + esc(m[1]) + "</span>";
+    else if (m[2]) out += '<span class="str">' + esc(m[2]) + "</span>";
+    else if (m[3]) out += '<span class="kw">' + m[3] + "</span>";
+    else if (m[4]) out += '<span class="num">' + m[4] + "</span>";
+    else out += '<span class="fn">' + m[5] + "</span>";
+    last = m.index + m[0].length;
+  }
+  return out + esc(code.slice(last));
+}
+function hlHtml(code) {
+  let out = "", last = 0, m, re = /<!--[\s\S]*?-->|<\/?[!a-zA-Z][^>]*>/g;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    let tok = m[0];
+    if (tok.startsWith("<!" + "--")) out += '<span class="c">' + esc(tok) + "</span>";   // split so the HTML parser doesn't see a comment start
+    else {
+      let inner = esc(tok).replace(/([\w-]+)="([^"]*)"/g, '<span class="at">$1</span>=<span class="s">"$2"</span>');
+      out += inner.replace(/^(&lt;\/?[!\w]+)/, '<span class="t">$1</span>').replace(/(\/?&gt;)$/, '<span class="t">$1</span>');
+    }
+    last = m.index + tok.length;
+  }
+  return out + esc(code.slice(last));
+}
+function show(v) { return typeof v == "string" ? v : JSON.stringify(v); }
+
+// turn a JavaScript error into kid-friendly Egyptian Arabic
+function errAr(e) {
+  let m = String(e && e.message || e);
+  let nd = m.match(/(\S+) is not defined/);
+  if (nd) return "الكمبيوتر مش عارف يعني إيه «" + nd[1] + "» 🤔 اتأكد إنك كتبت الاسم صح (الحروف الكبيرة والصغيرة فارقة!) أو إنك عملته بـ let.";
+  if (/already been declared/.test(m)) return "الاسم ده معمول قبل كده! متكتبش let مرتين لنفس العلبة.";
+  if (/Unexpected end of input/.test(m)) return "في قوس ناقص! كل { لازم يبقى ليها } وكل ( ليها ).";
+  if (/Unexpected token|Invalid or unexpected|missing \)/.test(m)) return "فيه غلطة في الكتابة: علامة أو قوس في مكان غلط، أو علامة \" ناقصة.";
+  if (/Cannot read properties of null|Cannot set properties of null/.test(m)) return "بتحاول تمسك عنصر مش موجود! اتأكد من الـ id اللي في getElementById.";
+  if (/is not a function/.test(m)) return "بتشغّل حاجة كأنها function وهي مش function. اتأكد من الاسم والأقواس.";
+  return "حصلت غلطة 😅";
+}
+
+// ---------- progress ----------
+function getDone() { return JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); }
+function markDone(n) {
+  let done = getDone();
+  if (done.includes(n)) return;
+  done.push(n);
+  localStorage.setItem(SAVE_KEY, JSON.stringify(done));
+  if (window.confetti) confetti({ particleCount: 140, spread: 80, colors: ["#A51C24", "#1E8C8A", "#F2B33D", "#1F2F4F"] });
+  drawStations();
+  drawDictionary();
+  let banner = document.getElementById("done-banner");
+  if (banner) banner.classList.add("show");
+  if (done.length == 9) setTimeout(showCert, 900);
+}
+
+let current = 0;
+function drawStations() {
+  let done = getDone();
+  document.getElementById("score").innerText = done.length;
+  let nav = document.getElementById("stations");
+  nav.innerHTML = "";
+  ICONS.forEach((icon, n) => {
+    let b = document.createElement("button");
+    b.className = "station" + (done.includes(n) ? " done" : "") + (n == current ? " here" : "");
+    b.innerHTML = icon + (n ? "<span>" + n + "</span>" : "");
+    b.title = n ? "محطة " + n : "البداية";
+    b.onclick = () => openLesson(n);
+    nav.appendChild(b);
+  });
+}
+function drawDictionary() {
+  let box = document.getElementById("dict");
+  if (!box) return;
+  let done = getDone();
+  box.innerHTML = "";
+  DICT.forEach((items, n) => items.forEach(([word, meaning]) => {
+    let d = document.createElement("div");
+    d.className = done.includes(n) ? "" : "locked";
+    d.innerHTML = "<code></code> " + meaning;
+    d.querySelector("code").textContent = done.includes(n) ? word : "🔒";
+    box.appendChild(d);
+  }));
+}
+
+function openLesson(n) {
+  current = n;
+  let main = document.getElementById("lesson");
+  main.innerHTML = "";
+  main.appendChild(document.getElementById("lesson-" + n).content.cloneNode(true));
+  if (n > 0) {
+    let banner = document.createElement("div");
+    banner.className = "done-banner" + (getDone().includes(n) ? " show" : "");
+    banner.id = "done-banner";
+    banner.innerHTML = "<span>⭐ برافو! خلصت المحطة دي</span>";
+    let next = document.createElement("button");
+    next.className = "btn btn-red";
+    next.innerText = n < 9 ? "المحطة الجاية ←" : "🏅 شوف الشهادة";
+    next.onclick = n < 9 ? () => openLesson(n + 1) : showCert;
+    banner.appendChild(next);
+    main.appendChild(banner);
+  }
+  main.appendChild(document.getElementById("dictionary").content.cloneNode(true));
+  main.querySelectorAll("pre[data-code]").forEach(pre => pre.innerHTML = hlJs(CODE[pre.dataset.code]));
+  main.querySelectorAll(".runner").forEach(makeRunner);
+  if (GAMES[n]) GAMES[n]();
+  drawStations();
+  drawDictionary();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---------- running Youssef's code ----------
+// "console" stations run the code right here with a pretend console.
+function runConsole(R, code, inject) {
+  let out = [], err = null, ret;
+  const fakeConsole = { log: (...a) => out.push(a.map(show).join(" ")) };
+  inject = inject || R.inject || {};
+  const names = Object.keys(inject);
+  const expose = (R.expose || []).map(v => `${v}: typeof ${v} != "undefined" ? ${v} : undefined`).join(", ");
+  try {
+    const fn = new Function("console", ...names, code + "\n;return {" + expose + "};");
+    ret = fn(fakeConsole, ...names.map(k => inject[k]));
+  } catch (e) { err = e; }
+  return { out, err, ret };
+}
+
+function makeRunner(el) {
+  let key = el.dataset.key, R = RUN[key];
+  let saved = localStorage.getItem(SAVE_KEY + "-code-" + key);
+  el.innerHTML =
+    (R.html ? '<div class="from-site">🧩 الـ HTML بتاع الصفحة (متغيّرهوش):</div><pre class="code html"></pre>' : "") +
+    `<div class="playground">
+      <div><label>⚡ اكتب الـ JavaScript</label><textarea spellcheck="false"></textarea>
+        <div class="run-row"><button class="btn btn-red run">▶ شغّل</button>
+        <button class="btn btn-light hint">💡 مساعدة</button>
+        <button class="btn btn-light reset">↺ من الأول</button></div></div>
+      <div><label>${R.type == "console" ? "🖥️ الشاشة السودا (console)" : "👀 الصفحة"}</label>
+        ${R.type == "console" ? '<pre class="console"></pre>' : '<iframe title="الصفحة"></iframe><pre class="console small"></pre>'}</div>
+    </div>
+    <div class="hint-box"></div>
+    <ul class="checks"></ul>`;
+  if (R.html) el.querySelector("pre.html").innerHTML = hlHtml(R.html);
+  let ta = el.querySelector("textarea"), con = el.querySelector(".console"), list = el.querySelector(".checks");
+  let frame = el.querySelector("iframe"), hintBox = el.querySelector(".hint-box"), hintN = 0;
+  if (el.dataset.tall) { ta.style.height = "460px"; if (frame) frame.style.height = "300px"; }
+  ta.value = saved != null ? saved : R.start;
+  ta.addEventListener("keydown", e => {
+    if (e.key == "Tab") { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); }
+    if (e.key == "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+  });
+  ta.addEventListener("input", () => localStorage.setItem(SAVE_KEY + "-code-" + key, ta.value));
+  el.querySelector(".reset").onclick = () => { ta.value = R.start; localStorage.setItem(SAVE_KEY + "-code-" + key, ta.value); };
+  el.querySelector(".hint").onclick = () => {
+    hintBox.classList.add("show");
+    if (hintN < R.hints.length) hintN++;
+    hintBox.innerHTML = R.hints.slice(0, hintN).map(h => "💡 " + h).join("<br>") + (hintN < R.hints.length ? "" : "<br><small>(دي كل المساعدات 🙂)</small>");
+  };
+  el.querySelector(".run").onclick = run;
+
+  function showChecks(c) {
+    let allOk = true;
+    list.innerHTML = "";
+    for (let [text, test] of R.checks) {
+      let ok = false;
+      try { ok = !!test(c); } catch (e) { ok = false; }
+      let li = document.createElement("li");
+      li.innerHTML = text;
+      if (ok) li.className = "ok"; else allOk = false;
+      list.appendChild(li);
+    }
+    if (allOk) markDone(current);
+  }
+  function showError(box, e) {
+    let span = document.createElement("span");
+    span.className = "err";
+    span.innerHTML = "🔨 " + esc(errAr(e)) + "<small>" + esc(e && e.message || e) + "</small>";
+    box.appendChild(span);
+  }
+
+  function run() {
+    let code = ta.value;
+    localStorage.setItem(SAVE_KEY + "-code-" + key, code);
+    if (R.type == "console") {
+      let main = runConsole(R, code);
+      con.textContent = main.out.join("\n") || (main.err ? "" : "(مفيش حاجة اتطبعت… جرّب console.log)");
+      if (main.err) showError(con, main.err);
+      let c = {
+        code, main,
+        run: (inject) => runConsole(R, code, inject),
+        call: (name, ...args) => { let f = main.ret && main.ret[name]; return typeof f == "function" ? f(...args) : undefined; }
+      };
+      showChecks(c);
+    } else {
+      con.textContent = "";
+      frame.onload = () => {
+        let d = frame.contentDocument, w = frame.contentWindow;
+        if (w.__err) { showError(con, w.__err); }
+        else con.textContent = "✔ الكود اشتغل من غير غلطات";
+        let c = { code, d, w, facts: {} };
+        if (R.prepare && !w.__err) { try { c.facts = R.prepare(c); } catch (e) { c.facts = {}; } }
+        showChecks(c);
+      };
+      frame.srcdoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="${WEBSITE}">
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="css/style.css"><style>body{padding:12px}</style>
+        <script>window.onerror = function (m, s, l, c, e) { window.__err = e || m; };<\/script>
+        ${R.libs || ""}</head><body>${R.html}
+        <script>try {\n${code}\n;${R.after || ""}\n} catch (e) { window.__err = e; }<\/script></body></html>`;
+    }
+  }
+  if (saved != null) run();   // show the last result when coming back
+}
+
+// ---------- warm-up games ----------
+const GAMES = {
+  1() {
+    quizGame(document.getElementById("warm"), [
+      { code: 'let score = 0;\nscore = score + 1;\nscore = score + 1;', ask: "score فيها كام في الآخر؟", choices: ["0", "1", "2"], answer: 2, why: "كل مرة بنزود 1 على اللي جوه العلبة." },
+      { code: 'let craft = "الفخار";\ncraft = "الخيامية";', ask: "craft فيها إيه في الآخر؟", choices: ["الفخار", "الخيامية", "الاتنين"], answer: 1, why: "العلبة بتشيل حاجة واحدة: الجديدة بتاخد مكان القديمة." },
+      { code: 'let total = 4;\nlet text = "جبت " + 3 + " من " + total;', ask: "text فيها إيه؟", choices: ["جبت 3 من 4", "جبت 7", "جبت + 3 + من"], answer: 0, why: "+ مع الكلام بيلزق الحتت في بعض." },
+    ]);
+  },
+  2() {
+    const rounds = [[4, 4], [3, 4], [2, 4], [2, 3], [1, 3]];
+    let i = 0, box = document.getElementById("warm");
+    function next() {
+      if (i >= rounds.length) { box.innerHTML = '<p class="msg">🎉 فهمت القاعدة! يلا على التحدي.</p>'; return; }
+      let [s, t] = rounds[i], yes = s >= t - 1;
+      box.innerHTML = '<p class="msg">جبت <b>' + s + "</b> من <b>" + t + "</b>… هياخد الختم؟</p>";
+      let m = document.createElement("p"); m.className = "msg";
+      [["✅ آه", true], ["❌ لأ", false]].forEach(([label, val]) => {
+        let b = document.createElement("button"); b.className = "choice"; b.textContent = label;
+        b.onclick = () => {
+          if (val == yes) { b.classList.add("right"); m.innerText = "👏 صح! " + s + " >= " + (t - 1) + " ← " + (yes ? "true" : "false"); i++; setTimeout(next, 1100); }
+          else { b.classList.add("wrong"); m.innerText = "احسبها: total - 1 = " + (t - 1) + ". هل " + s + " أكبر من أو يساوي " + (t - 1) + "؟"; }
+        };
+        box.appendChild(b);
+      });
+      box.appendChild(m);
+    }
+    next();
+  },
+  3() {
+    const steps = ["المصطبة", "هرم زوسر المدرّج", "الهرم المنحني", "الهرم الأحمر", "الهرم الأكبر"];
+    const asks = [2, 0, 4];
+    let r = 0, blocks = document.getElementById("blocks"), q = document.getElementById("idx-q"), msg = document.getElementById("idx-msg");
+    steps.forEach((s, i) => {
+      let b = document.createElement("button");
+      b.innerHTML = "<i>" + i + "</i>" + s;
+      b.onclick = () => {
+        if (r >= asks.length) return;
+        if (i == asks[r]) {
+          msg.innerText = "🎯 صح! pyramidSteps[" + i + "] = \"" + s + "\"";
+          r++;
+          if (r == asks.length) { blocks.classList.add("reveal"); q.innerText = "🏆 فهمتها! الأرقام ظهرت فوق كل حجر."; }
+          else setTimeout(ask, 900);
+        } else {
+          msg.innerText = "لأ… خلي بالك: العد بيبدأ من 0 مش 1! يعني أول حجر رقمه 0.";
+        }
+      };
+      blocks.appendChild(b);
+    });
+    function ask() { q.innerHTML = "👆 دوس على <code>pyramidSteps[" + asks[r] + "]</code>"; msg.innerText = ""; }
+    ask();
+  },
+  4() {
+    let inp = document.getElementById("m-in");
+    function draw() {
+      let lv = +inp.value, w = 100 - lv * 16;
+      document.getElementById("m-in-v").innerText = lv;
+      document.getElementById("m-arg").innerText = lv;
+      document.getElementById("m-out").innerText = w;
+      let bar = document.getElementById("m-bar");
+      bar.style.width = w + "%";
+      bar.innerText = "طبقة " + (lv + 1) + " — " + w + "%";
+    }
+    inp.oninput = draw;
+    draw();
+  },
+  5() {
+    quizGame(document.getElementById("warm"), [
+      { code: 'let q = {\n  question: "الخيامية بتتخيط إزاي؟",\n  choices: ["بالإيد", "بالمكنة", "بالصمغ"],\n  answer: "بالإيد"\n};', ask: "q.answer فيها إيه؟", choices: ["بالإيد", "answer", "الخيامية بتتخيط إزاي؟"], answer: 0, why: "q.answer بتفتح الدرج اللي اسمه answer." },
+      { code: 'q.choices[1]', ask: "(نفس q اللي فوق) q.choices[1] فيها إيه؟", choices: ["بالإيد", "بالمكنة", "بالصمغ"], answer: 1, why: "choices لستة، والعد من 0: يعني [1] هو التاني." },
+      { code: 'q.choices.length', ask: "q.choices.length كام؟", choices: ["2", "3", "4"], answer: 1, why: "فيها 3 اختيارات." },
+    ]);
+  },
+  6() {
+    quizGame(document.getElementById("warm"), [
+      { code: 'document.getElementById("result")', ask: "السطر ده بيعمل إيه؟", choices: ["يمسح النتيجة", "يجيب العنصر اللي id بتاعه result", "يعمل عنصر جديد"], answer: 1, why: "get = هات، ById = بالـ id." },
+      { code: 'title.innerText = "مصري أصيل";', ask: "السطر ده بيعمل إيه؟", choices: ["يغيّر كلام العنوان", "يغيّر لون العنوان", "يمسح العنوان"], answer: 0, why: "innerText = الكلام اللي جوه العنصر." },
+      { code: 'cell.style.background = "#A51C24";', ask: "السطر ده بيعمل إيه؟", choices: ["يغيّر الكلام", "يلوّن خلفية المربع أحمر", "يكبّر المربع"], answer: 1, why: "style = الـ CSS بس من جوه JavaScript!" },
+      { code: 'questionDiv.appendChild(button);', ask: "السطر ده بيعمل إيه؟", choices: ["يحط الزرار جوه صندوق السؤال", "يمسح الزرار", "يدوس على الزرار"], answer: 0, why: "append = ضيف في الآخر، Child = عيّل جوه العنصر." },
+    ]);
+  },
+  7() {
+    let count = 0;
+    document.getElementById("q-btn").onclick = function () {
+      count = count + 1;
+      document.getElementById("q-count").innerText = count;
+      document.getElementById("q-row").innerText += "🏺";
+    };
+  },
+  8() {
+    const KEY = "masryAseelTutorName";
+    let hello = document.getElementById("mem-hello");
+    function greet() {
+      let name = localStorage.getItem(KEY);
+      hello.innerText = name == null ? "🔨 أنا لسه معرفش اسمك…" : "🔨 أهلًا يا " + name + "! أنا فاكرك 😄";
+    }
+    document.getElementById("mem-save").onclick = () => {
+      let v = document.getElementById("mem-name").value.trim();
+      if (v) { localStorage.setItem(KEY, v); greet(); }
+    };
+    greet();
+  },
+  9() {
+    const steps = [
+      [0, "انت بتكتب سؤال وتدوس «ابعت» ← <code>sendMessage()</code> تشتغل"],
+      [1, "<code>input.value.trim()</code> ← نجيب الكلام اللي كتبته، و <code>addMessage</code> تحطه في الشات"],
+      [1, "<code>addMessage(\"الأسطى بيفكر... 🤔\")</code> ← رسالة استنى"],
+      [2, "<code>await fetch(\"/chat\")</code> ← نبعت السؤال لـ app.py و<b>نستنى</b>"],
+      [3, "app.py بيبعت سؤالك للذكاء الاصطناعي مع تعليمات «الأسطى»"],
+      [4, "<code>waiting.innerText = data.response</code> ← إجابة الأسطى تظهر مكان «بيفكر» 🎉"],
+      [4, "ولو النت فصل أو حصلت مشكلة؟ <code>catch</code> ← «الأسطى نايم دلوقتي 😴» بدل ما الصفحة تبوظ"],
+    ];
+    let i = 0, list = document.getElementById("jsteps"), nodes = document.querySelectorAll("#journey div");
+    steps.forEach(([, t]) => { let li = document.createElement("li"); li.innerHTML = t; list.appendChild(li); });
+    function draw() {
+      list.querySelectorAll("li").forEach((li, n) => li.classList.toggle("on", n == i));
+      nodes.forEach((nd, n) => nd.classList.toggle("on", n <= steps[i][0]));
+    }
+    document.getElementById("j-next").onclick = () => { i = (i + 1) % steps.length; draw(); };
+    draw();
+  },
+};
+
+function quizGame(box, questions) {
+  let i = 0;
+  function showQ() {
+    if (i >= questions.length) { box.innerHTML = '<p class="msg">🎉 برافو! يلا على التحدي.</p>'; return; }
+    let q = questions[i];
+    box.innerHTML = '<p class="msg">سؤال ' + (i + 1) + " من " + questions.length + '</p><pre class="code"></pre><p class="msg"></p><div></div><p class="msg"></p>';
+    box.querySelector("pre").innerHTML = hlJs(q.code);
+    let msgs = box.querySelectorAll(".msg"), row = box.querySelector("div");
+    msgs[1].innerText = q.ask;
+    q.choices.forEach((c, n) => {
+      let b = document.createElement("button");
+      b.className = "choice";
+      b.textContent = c;
+      b.onclick = () => {
+        if (n == q.answer) {
+          b.classList.add("right");
+          row.querySelectorAll("button").forEach(x => x.disabled = true);
+          msgs[2].innerText = "👏 صح! " + q.why;
+          let next = document.createElement("button");
+          next.className = "btn";
+          next.innerText = i + 1 < questions.length ? "السؤال الجاي ←" : "🎉 خلصت!";
+          next.onclick = () => { i++; showQ(); };
+          box.appendChild(next);
+        } else {
+          b.classList.add("wrong");
+          msgs[2].innerText = "مش دي… اقرا الكود تاني 👀";
+        }
+      };
+      row.appendChild(b);
+    });
+  }
+  showQ();
+}
+
+function showCert() {
+  let missing = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => !getDone().includes(n));
+  if (missing.length) { alert("🔨 فاضلك محطات: " + missing.join("، ") + "\nخلّصهم وخد الشهادة!"); return; }
+  document.getElementById("cert-date").innerText = new Date().toLocaleDateString("ar-EG");
+  document.getElementById("cert").classList.add("show");
+  if (window.confetti) confetti({ particleCount: 250, spread: 120 });
+}
+function closeCert() { document.getElementById("cert").classList.remove("show"); }
+
+openLesson(0);
+</script>
+
+<footer style="text-align:center;padding:20px;background:var(--navy);color:var(--cream)">
+  <a href="html.html" style="color:var(--yellow)">رحلة HTML</a> &nbsp;·&nbsp;
+  <a href="css.html" style="color:var(--yellow)">رحلة CSS</a> &nbsp;·&nbsp;
+  <a href="../public/index.html" style="color:var(--yellow)">افتح موقع مصري أصيل</a>
+</footer>
+</body>
+</html>

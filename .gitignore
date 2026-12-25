@@ -1,0 +1,10 @@
+.env
+__pycache__/
+venv/
+.venv/
+assets-originals/
+
+# ملفات مش من الموقع
+.claude/
+.vercel/
+Chapter_1_Exam_Version_A.gs

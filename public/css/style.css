@@ -1,0 +1,397 @@
+/* =========================================
+   مصري أصيل — ملف الشكل (الألوان والخطوط)
+   الألوان دي أخدناها من الشعار بتاعنا
+   ========================================= */
+
+:root {
+  --red: #A51C24;      /* أحمر الشعار */
+  --red-dark: #8A161D;
+  --teal: #1E8C8A;     /* أخضر مزرق زي الشريطة */
+  --navy: #1F2F4F;     /* كحلي للكلام */
+  --cream: #F6EBD3;    /* لون الورق */
+  --yellow: #F2B33D;   /* أصفر الخيامية */
+  --white: #FFFDF8;
+}
+
+/* ---------- الصفحة كلها ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Cairo", sans-serif;
+  background: var(--cream);
+  color: var(--navy);
+  line-height: 1.8;
+}
+
+img { max-width: 100%; }
+a { color: var(--teal); }
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+h1, h2, h3 { line-height: 1.4; }
+h2 { color: var(--red); font-size: 1.8rem; }
+
+/* ---------- الهيدر (فوق خالص) ---------- */
+.top {
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 8px 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--navy);
+  font-weight: 900;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+.brand img { height: 56px; }
+.brand small { display: block; font-size: 0.75rem; font-weight: 400; }
+
+.top nav {
+  display: flex;
+  gap: 18px;
+  flex: 1;
+  overflow-x: auto;           /* على الموبايل نقدر نسحب القايمة بالصباع */
+  white-space: nowrap;
+}
+.top nav a {
+  color: var(--navy);
+  text-decoration: none;
+  font-weight: 700;
+  padding: 6px 0;
+  border-bottom: 3px solid transparent;
+}
+.top nav a:hover,
+.top nav a.here { color: var(--red); border-bottom-color: var(--yellow); }
+
+/* ---------- الزراير ---------- */
+.btn {
+  display: inline-block;
+  background: var(--teal);
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.btn:hover { filter: brightness(1.1); }
+.btn-light { background: var(--white); color: var(--navy); }
+.btn-red { background: var(--red); }
+
+/* ---------- الجزء الأحمر الكبير (زي الشعار) ---------- */
+.hero {
+  /* الشعاع الأحمر: خطوط بتلف حوالين نقطة */
+  background: repeating-conic-gradient(from 0deg at 30% 50%,
+              var(--red) 0deg 10deg, var(--red-dark) 10deg 20deg);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 40px 20px;
+}
+.hero h1 { font-size: 3rem; margin: 0; }
+.hero p { font-size: 1.3rem; margin: 0 0 12px; }
+.hero .logo { width: 300px; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35)); }
+.hero .badge {
+  display: inline-block;
+  background: var(--yellow);
+  color: var(--navy);
+  font-weight: 700;
+  padding: 2px 16px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+.hero-small { padding: 25px 20px; }
+.hero-small h1 { font-size: 2.3rem; }
+.hero-icon { width: 120px; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3)); }
+.osta-big { width: 170px; }
+
+/* ---------- كروت الحرف ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--navy);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-5px); }
+.card .pic {
+  /* مكان الصورة: لون ورا الأيقونة لحد ما نحط صورة من فيديو يوسف */
+  background: var(--teal);
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card .pic img { width: 90px; }
+.card h3 { margin: 10px 15px 0; }
+.card p { margin: 0 15px 15px; font-size: 0.95rem; }
+.card .done { color: var(--teal); font-weight: 700; }
+
+/* كارت فيه رسمة كاملة (من فولدر images/generated) */
+.card .pic.photo { height: 170px; padding: 0; background: var(--cream); }
+.card .pic.photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* كارت صغير فيه إيموجي بدل الصورة */
+.card .pic.small {
+  height: 90px;
+  font-size: 3rem;
+  background: var(--cream);
+  border-bottom: 4px solid var(--yellow);
+}
+
+/* ---------- ألقاب يوسف في صفحة مين يوسف ---------- */
+.titles {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.titles li {
+  background: rgba(0, 0, 0, 0.25);
+  border-right: 5px solid var(--yellow);
+  border-radius: 8px;
+  padding: 6px 14px;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+/* ---------- صندوق عادي ---------- */
+.box {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 20px 25px;
+  margin: 25px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- صفحة الحرفة ---------- */
+.video {
+  background: var(--navy);
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+}
+.video a { color: var(--yellow); }
+.video iframe {
+  width: 100%;
+  max-width: min(340px, 45vh);   /* مايبقاش أطول من شاشة الموبايل */
+  aspect-ratio: 9 / 16;
+  border: 0;
+  border-radius: 10px;
+}
+
+/* ---------- عِدّة الأسطى (الأدوات) ---------- */
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+.tool {
+  background: var(--white);
+  border-radius: 14px;
+  border-bottom: 5px solid var(--yellow);
+  padding: 15px;
+  text-align: center;
+}
+.tool img { width: 110px; height: 110px; object-fit: contain; }
+.tool h3 { margin: 5px 0; color: var(--red); font-size: 1.1rem; }
+.tool p { margin: 0; font-size: 0.95rem; line-height: 1.6; }
+
+/* نشاط «جرّب بإيدك»: الأسطى جنب الكلام */
+.try-it { display: flex; align-items: center; gap: 20px; }
+.try-it img { width: 110px; }
+
+.steps li { margin-bottom: 8px; }
+
+/* لستة الشهور: كذا عمود جنب بعض */
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 6px 30px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.did-you-know {
+  background: var(--yellow);
+  border-radius: 14px;
+  padding: 15px 25px;
+  font-size: 1.1rem;
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.places li {
+  background: var(--cream);
+  border: 2px solid var(--teal);
+  border-radius: 20px;
+  padding: 4px 16px;
+}
+
+/* ---------- الأسئلة ---------- */
+.question { margin-bottom: 20px; }
+.question p { font-weight: 700; margin-bottom: 6px; }
+.question button {
+  font-family: inherit;
+  font-size: 1rem;
+  background: var(--cream);
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  padding: 6px 18px;
+  margin: 4px;
+  cursor: pointer;
+}
+.question button.right { background: #7CC47F; }
+.question button.wrong { background: #F08A80; }
+.result { font-size: 1.3rem; font-weight: 700; }
+.result .cheer { width: 130px; display: block; margin: 0 auto 6px; }   /* الأسطى بيشجعك */
+
+/* ---------- الأختام ---------- */
+.stamps { display: flex; flex-wrap: wrap; gap: 20px; }
+.stamp {
+  width: 140px;
+  text-align: center;
+  font-weight: 700;
+  opacity: 0.35;
+  filter: grayscale(1);          /* الختم اللي لسه مخدتهوش رمادي وباهت */
+}
+.stamp img { width: 120px; display: block; margin: 0 auto 4px; }
+.stamp.got { opacity: 1; filter: none; transform: rotate(-8deg); }
+
+/* ---------- الشات مع الأسطى ---------- */
+.chat-box {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 15px;
+  height: 400px;
+  overflow-y: auto;
+}
+.msg { padding: 10px 15px; border-radius: 14px; margin: 8px 0; max-width: 85%; width: fit-content; }
+.msg.me { background: var(--teal); color: white; margin-right: auto; }  /* رسالتي تروح الناحية التانية */
+.msg.osta { background: var(--cream); }
+.chat-form { display: flex; gap: 10px; margin-top: 10px; }
+.chat-form input {
+  flex: 1;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 10px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+}
+.chips button {
+  font-family: inherit;
+  background: var(--white);
+  border: 2px solid var(--yellow);
+  border-radius: 20px;
+  padding: 4px 14px;
+  margin: 4px;
+  cursor: pointer;
+}
+
+/* زرار الأسطى اللي في الركن */
+.osta-btn {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  width: 70px;
+  background: var(--white);
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- لعبة الخيامية ---------- */
+.khayamiya-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  max-width: 400px;
+  border: 8px solid var(--navy);
+  background: var(--navy);
+  gap: 2px;
+}
+.khayamiya-board div { aspect-ratio: 1; background: var(--cream); cursor: pointer; }
+.colors button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--navy);
+  margin: 5px;
+  cursor: pointer;
+}
+
+/* ---------- لعبة الهرم ---------- */
+.pyramid {
+  display: flex;
+  flex-direction: column-reverse;   /* أول طبقة تتحط تحت */
+  align-items: center;
+  min-height: 200px;
+  border-bottom: 6px solid #D9B26F;
+}
+.pyramid div {
+  height: 34px;
+  background: #D9B26F;
+  border: 2px solid #A9823F;
+  margin-top: 2px;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+/* ---------- الموبايل (شاشة صغيرة) ---------- */
+@media (max-width: 700px) {
+  .top { flex-wrap: wrap; gap: 6px; }
+  .brand { flex: 1; }
+  .top .btn { padding: 6px 14px; white-space: nowrap; }
+  .top nav { order: 3; flex-basis: 100%; }   /* القايمة تنزل سطر لوحدها */
+  .hero h1 { font-size: 2.2rem; }
+  .hero .logo { width: 220px; }
+  .osta-btn { width: 56px; }
+  .video { padding: 10px; }                  /* نسيب مساحة أكبر للفيديو */
+  .tools { grid-template-columns: 1fr 1fr; gap: 10px; }   /* أداتين جنب بعض */
+  .tool { padding: 10px; }
+  .tool img { width: 90px; height: 90px; }
+  .try-it { flex-direction: column; text-align: center; }
+}
+
+/* ---------- الفوتر (تحت خالص) ---------- */
+footer {
+  background: var(--navy);
+  color: var(--cream);
+  text-align: center;
+  padding: 25px;
+  margin-top: 40px;
+}
+footer a { color: var(--yellow); }

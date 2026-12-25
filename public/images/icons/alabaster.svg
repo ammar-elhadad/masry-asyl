@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- إناء ألباستر -->
+  <path d="M22 8 H42 L40 14 Q52 22 50 38 Q48 54 32 58 Q16 54 14 38 Q12 22 24 14 Z" fill="#F4EEDC" stroke="#9C8B66" stroke-width="3"/>
+  <path d="M20 30 Q32 26 44 30 M18 40 Q32 36 46 40" fill="none" stroke="#D9C9A3" stroke-width="2"/>
+  <path d="M24 20 Q22 34 26 48" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+</svg>

@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>رحلة CSS مع الأسطى | مصري أصيل</title>
+  <link rel="icon" href="../public/images/logo-small.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #A51C24; --red-dark: #8A161D; --teal: #1E8C8A; --navy: #1F2F4F;
+      --cream: #F6EBD3; --yellow: #F2B33D; --white: #FFFDF8; --green: #3FA34D;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Cairo", sans-serif; background: var(--cream); color: var(--navy); line-height: 1.8; }
+    button, input, select { font-family: inherit; }
+
+    .bar {
+      background: repeating-conic-gradient(from 0deg at 85% 50%, var(--teal) 0deg 10deg, #177472 10deg 20deg);
+      color: white; padding: 14px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .bar img { height: 60px; }
+    .bar h1 { margin: 0; font-size: 1.6rem; flex: 1; line-height: 1.3; }
+    .bar h1 small { display: block; font-size: 0.9rem; font-weight: 400; }
+    .score { background: var(--yellow); color: var(--navy); font-weight: 900; padding: 4px 16px; border-radius: 20px; }
+
+    .stations { display: flex; gap: 8px; padding: 14px 16px; overflow-x: auto; background: var(--white);
+      box-shadow: 0 2px 8px rgba(0,0,0,.08); position: sticky; top: 0; z-index: 5; }
+    .station { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; border: 3px dashed #bbb; background: var(--cream);
+      font-size: 1.6rem; cursor: pointer; position: relative; }
+    .station.here { border: 3px solid var(--red); box-shadow: 0 0 0 4px rgba(165,28,36,.2); }
+    .station.done { background: var(--red); border: 3px solid var(--red); }
+    .station.done::after { content: "✔"; position: absolute; bottom: -4px; left: -4px; background: var(--yellow); color: var(--navy);
+      width: 24px; height: 24px; border-radius: 50%; font-size: .85rem; line-height: 24px; font-weight: 900; }
+    .station span { position: absolute; top: -6px; right: -4px; background: var(--navy); color: white; font-size: .7rem;
+      width: 20px; height: 20px; border-radius: 50%; line-height: 20px; }
+
+    main { max-width: 1000px; margin: 0 auto; padding: 16px 20px 60px; }
+    h2 { color: var(--red); font-size: 1.9rem; margin: 10px 0; }
+    h3 { margin: 24px 0 6px; }
+
+    .osta { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; }
+    .osta img { width: 70px; flex: 0 0 auto; }
+    .bubble { background: var(--white); border-radius: 18px; border-top-right-radius: 4px; padding: 12px 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08); font-size: 1.08rem; }
+    .bubble p { margin: 0 0 6px; }
+    .box { background: var(--white); border-radius: 14px; padding: 16px 20px; margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .tip { background: var(--yellow); border-radius: 14px; padding: 10px 18px; margin: 14px 0; }
+    .from-site { font-size: .9rem; color: var(--teal); font-weight: 700; margin-bottom: 4px; }
+
+    code, pre, textarea { font-family: Consolas, "Cairo", monospace; }
+    code { overflow-wrap: anywhere; background: #2B2B3C; color: #F8F8F2; padding: 1px 7px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; font-size: .95em; }
+    pre.code { background: #2B2B3C; color: #F8F8F2; padding: 14px 18px; border-radius: 12px; overflow-x: auto;
+      direction: ltr; text-align: left; font-size: 1rem; line-height: 1.7; margin: 6px 0 14px; }
+    .sel { color: #FF79C6; } .prop { color: #8BE9FD; } .val { color: #F1FA8C; } .c { color: #7C8DB5; font-style: italic; }
+    .t { color: #FF79C6; } .at { color: #8BE9FD; } .s { color: #F1FA8C; }
+
+    .btn { background: var(--teal); color: white; border: none; border-radius: 10px; padding: 9px 20px; font-size: 1rem;
+      font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-red { background: var(--red); }
+    .btn-light { background: var(--white); color: var(--navy); border: 2px solid var(--navy); }
+    .choice { background: var(--white); border: 2px solid var(--navy); border-radius: 10px; padding: 7px 16px; margin: 4px;
+      cursor: pointer; font-size: 1rem; }
+    .choice.right { background: #9BD69F; border-color: var(--green); }
+    .choice.wrong { background: #F3A79F; animation: shake .4s; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    .msg { font-weight: 700; min-height: 1.8em; margin: 6px 0; }
+
+    /* rule anatomy */
+    .anatomy { direction: ltr; font-family: Consolas, monospace; font-size: 1.7rem; text-align: center; margin: 10px 0;
+      background: #2B2B3C; border-radius: 12px; padding: 14px; }
+    .anatomy button { font-size: 1.7rem; font-family: Consolas, monospace; border: 3px solid transparent; border-radius: 8px;
+      padding: 0 6px; cursor: pointer; background: transparent; color: #F8F8F2; }
+    .anatomy .a-sel { color: #FF79C6; } .anatomy .a-prop { color: #8BE9FD; } .anatomy .a-val { color: #F1FA8C; }
+    .anatomy button.seen { border-color: var(--yellow); }
+
+    /* playground */
+    .playground { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+    .playground label { font-weight: 700; font-size: .95rem; }
+    .playground textarea { unicode-bidi: plaintext; width: 100%; height: 260px; direction: ltr; text-align: left; font-size: 1rem; padding: 12px;
+      border-radius: 12px; border: 3px solid var(--navy); background: #2B2B3C; color: #F8F8F2; resize: vertical; line-height: 1.6; }
+    .playground iframe { width: 100%; height: 260px; border: 3px solid var(--teal); border-radius: 12px; background: var(--cream); }
+    .checks { list-style: none; padding: 0; margin: 6px 0; }
+    .checks li { padding: 4px 10px; border-radius: 8px; margin: 4px 0; background: #eee; }
+    .checks li.ok { background: #CDEBCF; }
+    .checks li::before { content: "⬜ "; } .checks li.ok::before { content: "✅ "; }
+
+    /* selector game */
+    .mini { background: var(--white); border-radius: 12px; padding: 10px; direction: rtl; }
+    .mini [data-el] { border: 2px dashed #b9b2a0; border-radius: 8px; padding: 4px 8px; margin: 6px; cursor: pointer; position: relative; }
+    .mini [data-el]::before { content: attr(data-label); display: block; direction: ltr; text-align: left; font-family: Consolas, monospace;
+      font-size: .8rem; color: #8a7f66; }
+    .mini [data-el].picked { background: #FCE7A8; border: 2px solid var(--yellow); }
+    .mini [data-el].right { background: #CDEBCF; border: 2px solid var(--green); }
+    .mini .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mini .row > [data-el] { flex: 1; min-width: 140px; }
+
+    /* colour game */
+    .swatch { width: 110px; height: 110px; border-radius: 20px; border: 4px solid white; box-shadow: 0 2px 10px rgba(0,0,0,.2); margin: 8px 0; }
+
+    /* box model sliders */
+    .sliders { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; max-width: 480px; }
+    .sliders input { width: 100%; }
+    .bm-stage { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin: 12px 0; }
+    .bm-wrap { background: repeating-linear-gradient(45deg, #FBE3C4 0 8px, #F7D3A6 8px 16px); border: 2px dashed #C98A3C;
+      border-radius: 6px; display: inline-block; }
+    .bm-box { width: 140px; background: var(--white); border-style: solid; border-color: var(--red); color: var(--navy); text-align: center; }
+    .bm-inner { background: #CFE8F7; font-weight: 700; }
+    .target-label { font-weight: 700; font-size: .9rem; }
+
+    /* flex game */
+    .shelves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .shelf { height: 230px; background: var(--white); border: 3px solid var(--navy); border-radius: 12px; padding: 6px; gap: 6px; }
+    .shelf.target { opacity: .55; border-style: dashed; }
+    .shelf div { width: 60px; height: 60px; flex: 0 0 auto; font-size: 2rem; text-align: center; line-height: 60px;
+      background: var(--cream); border-radius: 12px; }
+    .shelf-code { direction: ltr; background: #2B2B3C; color: #F8F8F2; border-radius: 12px; padding: 10px 14px; font-family: Consolas, monospace; }
+    .shelf-code textarea { width: 100%; height: 90px; background: #1E1E2B; color: #F1FA8C; border: 2px solid #555; border-radius: 8px;
+      font-size: 1rem; padding: 6px 10px; direction: ltr; }
+
+    /* grid slider */
+    .gboard { display: grid; gap: 4px; max-width: 460px; background: var(--navy); padding: 6px; border-radius: 10px; }
+    .gboard div { aspect-ratio: 1; border-radius: 6px; }
+
+    /* sunburst maker */
+    .sun { height: 180px; border-radius: 14px; margin: 10px 0; }
+
+    /* responsive viewer */
+    .viewer-wrap { overflow: hidden; border: 3px solid var(--navy); border-radius: 14px; background: white; }
+    .viewer-wrap iframe { border: 0; height: 620px; transform-origin: top right; display: block; margin: 0 auto; }
+
+    .done-banner { display: none; background: var(--teal); color: white; border-radius: 14px; padding: 14px 20px; margin: 20px 0;
+      font-size: 1.2rem; font-weight: 700; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
+    .done-banner.show { display: flex; }
+    .dict { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+    .dict div { background: var(--white); border-radius: 10px; padding: 6px 12px; border-right: 5px solid var(--red); }
+    .dict div.locked { opacity: .35; border-right-color: #bbb; }
+    .cert { display: none; position: fixed; inset: 0; background: rgba(31,47,79,.85); z-index: 20; align-items: center; justify-content: center; padding: 20px; }
+    .cert.show { display: flex; }
+    .cert .paper { background: var(--white); border: 10px solid var(--teal); outline: 4px solid var(--yellow); border-radius: 20px;
+      max-width: 560px; text-align: center; padding: 26px; }
+    .cert .paper img { width: 120px; }
+    .cert h2 { font-size: 2.2rem; margin: 0; }
+
+    @media (max-width: 760px) {
+      .playground, .shelves { grid-template-columns: 1fr; }
+      .bar h1 { font-size: 1.25rem; }
+      .anatomy, .anatomy button { font-size: 1.1rem; }
+      h2 { font-size: 1.5rem; }
+    }
+    @media print { .bar, .stations, main, footer { display: none; } .cert { position: static; background: none; } }
+  </style>
+</head>
+<body>
+
+<div class="bar">
+  <img src="../public/images/logo.webp" alt="شعار مصري أصيل">
+  <h1>رحلة CSS مع الأسطى 🎨 <small>اتعلم إزاي لوّنّا موقع «مصري أصيل»… ولوّنه بإيدك!</small></h1>
+  <div class="score">⭐ <span id="score">0</span> / 9</div>
+</div>
+
+<nav class="stations" id="stations"></nav>
+<main id="lesson"></main>
+
+<div class="cert" id="cert">
+  <div class="paper">
+    <img src="../public/images/logo.webp" alt="">
+    <h2>شهادة بطل CSS 🎨</h2>
+    <p style="font-size:1.2rem">الشهادة دي لـ <b>يوسف وليد</b><br>عشان خلص رحلة CSS التسع محطات،<br>وبقى يقدر يلوّن ويرتّب موقع «مصري أصيل» بإيده!</p>
+    <p>✍️ الأسطى — <span id="cert-date"></span></p>
+    <button class="btn" onclick="window.print()">🖨️ اطبع الشهادة</button>
+    <button class="btn btn-light" onclick="closeCert()">رجوع</button>
+  </div>
+</div>
+
+<!-- ======================= LESSONS ======================= -->
+
+<template id="lesson-0">
+  <h2>أهلًا تاني يا يوسف! 🎨</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="الأسطى">
+    <div class="bubble"><p>في رحلة HTML بنينا الطوب والحيطان 🧱. النهارده هنعمل <b>الدهان والديكور</b>!</p>
+      <p>كل الألوان والخطوط والكروت والشعاع الأحمر في موقعك مكتوبين في ملف واحد بس: <code>css/style.css</code>.</p></div>
+  </div>
+  <div class="box">
+    <p>📄 صفحات الـ HTML بتنادي ملف الـ CSS بالسطر ده اللي اتعلمناه في الـ head:</p>
+    <pre class="code" data-html="link"></pre>
+    <p>ومن غير CSS موقعك كان هيبقى كلام أسود على أبيض… من غير ألوان ولا كروت ولا شعاع! 😱</p>
+  </div>
+  <div class="tip">🗺️ الرحلة فيها <b>9 محطات</b>، وكلها من ملف <code>style.css</code> بتاعك. اجمع الـ 9 ⭐ وخد شهادة بطل CSS!</div>
+  <button class="btn btn-red" onclick="openLesson(1)" style="font-size:1.2rem">يلا نلوّن! ←</button>
+</template>
+
+<!-- 1 -->
+<template id="lesson-1">
+  <h2>١. القاعدة: جملة الـ CSS 📝</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>الـ CSS كله «قواعد». كل قاعدة بتقول: <b>مين</b> هيتلوّن؟ و<b>إيه</b> اللي هيتغيّر؟ و<b>إزاي</b>؟</p>
+      <p>دوس على كل حتة من القاعدة دي من موقعك 👇</p></div>
+  </div>
+  <div class="box">
+    <div class="from-site">من style.css:</div>
+    <div class="anatomy" id="anatomy">
+      <button class="a-sel" data-info="ده «المحدِّد» (selector): مين اللي هيتلوّن؟ هنا: كل الـ h2 في الصفحة.">h2</button> <button data-info="القوسين { } زي علبة: كل التعليمات بتاعة الـ h2 جواها.">{</button>
+      <button class="a-prop" data-info="ده «الخاصية» (property): إيه اللي هيتغيّر؟ هنا: لون الكلام.">color</button><button data-info="النقطتين : بيفصلوا بين الخاصية وقيمتها.">:</button> <button class="a-val" data-info="دي «القيمة» (value): إزاي؟ هنا: الأحمر بتاع موقعك.">var(--red)</button><button data-info="الفاصلة المنقوطة ; زي النقطة في آخر الجملة: التعليمة خلصت.">;</button>
+      <button data-info="القوس ده بيقفل العلبة: القاعدة خلصت.">}</button>
+    </div>
+    <p class="msg" id="anatomy-msg">👆 دوس على أي حتة</p>
+  </div>
+  <pre class="code" data-code="rule"></pre>
+  <div class="tip">💡 الكلام اللي بين <code>/*</code> و <code>*/</code> ده تعليق، زي <code>&lt;!-- --&gt;</code> في HTML. ملف style.css بتاعك مليان تعليقات بالعربي!</div>
+
+  <h3>🎮 لعبة: صلّح القاعدة!</h3>
+  <div class="box" id="fix-game"></div>
+</template>
+
+<!-- 2 -->
+<template id="lesson-2">
+  <h2>٢. المحدِّدات: مين هيتلوّن؟ 🎯</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>المحدِّد (selector) هو اللي بيختار العناصر من صفحة الـ HTML:</p>
+      <p><code>h2</code> كل الـ h2 &nbsp;·&nbsp; <code>.card</code> كل اللي عنده <code>class="card"</code> (النقطة يعني class)<br>
+         <code>.card h3</code> الـ h3 اللي <b>جوه</b> card بس &nbsp;·&nbsp; <code>h1, h2, h3</code> كذا حاجة مرة واحدة (بالفاصلة)<br>
+         <code>.btn:hover</code> الزرار <b>لما الماوس يقف عليه</b></p></div>
+  </div>
+  <div class="from-site">من style.css:</div>
+  <pre class="code" data-code="selectors"></pre>
+
+  <h3>🎮 لعبة: مين هيتلوّن؟</h3>
+  <p>اقرا المحدِّد، ودوس على <b>كل</b> العناصر اللي هيختارها، وبعدين دوس «اتأكد».</p>
+  <div class="box">
+    <p class="msg" id="sel-q"></p>
+    <div class="mini" id="mini">
+      <div data-el data-label='<header class="top">' class="top">
+        <div data-el data-label="<nav>" class="nav-el"><div class="row">
+          <div data-el data-label="<a>" class="a-el">الرئيسية</div>
+          <div data-el data-label="<a>" class="a-el">الحرف</div>
+        </div></div>
+      </div>
+      <div class="row">
+        <div data-el data-label='<div class="card">' class="card"><div data-el data-label="<h3>" class="h3">الفخار</div><div data-el data-label="<p>" class="p">طين أسوان</div></div>
+        <div data-el data-label='<div class="card">' class="card"><div data-el data-label="<h3>" class="h3">الخيامية</div><div data-el data-label="<p>" class="p">قماش ملون</div></div>
+      </div>
+      <div data-el data-label="<h2>" class="h2">اختبر نفسك</div>
+      <div data-el data-label="<p>" class="p">جاوب على الأسئلة</div>
+    </div>
+    <p><button class="btn" id="sel-check">اتأكد ✔</button></p>
+    <p class="msg" id="sel-msg"></p>
+  </div>
+</template>
+
+<!-- 3 -->
+<template id="lesson-3">
+  <h2>٣. الألوان 🌈</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>كل لون في الكمبيوتر ليه كود بيبدأ بـ <code>#</code>، زي <code>#A51C24</code> ده الأحمر بتاع شعارك. الـ 6 حروف بيقولوا فيه قد إيه أحمر وأخضر وأزرق.</p>
+      <p>الأكواد دي صعب نفتكرها، فإحنا عملنا <b>متغيّرات</b> (variables) في أول الملف: أسامي سهلة زي <code>--red</code>، ونستخدمها بـ <code>var(--red)</code>. ولو غيّرنا اللون فوق، يتغيّر في الموقع كله مرة واحدة!</p></div>
+  </div>
+  <div class="from-site">من أول style.css:</div>
+  <pre class="code" data-code="colors"></pre>
+  <div class="tip">🎨 <code>color</code> لون الكلام، و <code>background</code> لون الخلفية. و <code>rgba(0, 0, 0, 0.25)</code> يعني أسود شفاف شوية (آخر رقم = قد إيه مش شفاف).</div>
+
+  <h3>🎮 تسخين: اسمه إيه في موقعك؟</h3>
+  <div class="box" id="color-game"></div>
+
+  <h3>🛠️ تحدي: لوّن صندوق الخيامية</h3>
+  <p>خلّي خلفية الصندوق <b>صفرا</b> وعنوانه <b>أخضر مزرق</b>، باستخدام المتغيّرات:</p>
+  <div class="pg" data-key="colors"></div>
+</template>
+
+<!-- 4 -->
+<template id="lesson-4">
+  <h2>٤. الخطوط والكلام ✏️</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble">
+      <p><code>font-family</code> نوع الخط (موقعك بيستخدم خط <b>Cairo</b>)، <code>font-size</code> حجم الخط، <code>font-weight</code> تُقل الخط (400 عادي، 700 تقيل، 900 تقيل جدًا).</p>
+      <p><code>text-align: center</code> يحط الكلام في النص، <code>line-height</code> المسافة بين السطور، و <code>text-decoration: none</code> يشيل الخط اللي تحت اللينكات.</p>
+    </div>
+  </div>
+  <div class="from-site">من style.css:</div>
+  <pre class="code" data-code="fonts"></pre>
+  <div class="tip">📏 <code>rem</code> وحدة مقاس: <code>1rem</code> = حجم الكلام العادي. يعني <code>3rem</code> = 3 أضعاف! و <code>px</code> = نقطة صغيرة في الشاشة.</div>
+
+  <h3>🎮 تسخين: الخاصية دي بتعمل إيه؟</h3>
+  <div class="box" id="font-game"></div>
+
+  <h3>🛠️ تحدي: عنوان زي الجزء الأحمر</h3>
+  <div class="pg" data-key="fonts"></div>
+</template>
+
+<!-- 5 -->
+<template id="lesson-5">
+  <h2>٥. الصندوق: جوه وبره 📦</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>كل عنصر في الصفحة عبارة عن صندوق ليه 3 طبقات حوالين الكلام:</p>
+      <p>🔵 <code>padding</code> المسافة <b>جوه</b> الصندوق (بين الكلام والحيطة)<br>
+         🔴 <code>border</code> الحيطة نفسها (الإطار)<br>
+         🟠 <code>margin</code> المسافة <b>بره</b> الصندوق (بينه وبين اللي جنبه)<br>
+         وكمان <code>border-radius</code> بيدوّر الأركان، و <code>box-shadow</code> بيعمل ضل.</p></div>
+  </div>
+  <div class="from-site">من style.css:</div>
+  <pre class="code" data-code="box"></pre>
+
+  <h3>🎮 لعبة: قلّد الصندوق!</h3>
+  <p>حرّك الأزرار لحد ما صندوقك يبقى زي «الهدف» بالظبط. اللون البرتقالي المخطط هو الـ margin.</p>
+  <div class="box">
+    <p class="msg" id="bm-title"></p>
+    <div class="bm-stage">
+      <div><div class="target-label">🎯 الهدف</div><div class="bm-wrap"><div class="bm-box" id="bm-target"><div class="bm-inner">الفخار</div></div></div></div>
+      <div><div class="target-label">🛠️ صندوقك</div><div class="bm-wrap"><div class="bm-box" id="bm-mine"><div class="bm-inner">الفخار</div></div></div></div>
+    </div>
+    <div class="sliders" id="bm-sliders"></div>
+    <pre class="code" id="bm-code"></pre>
+    <p class="msg" id="bm-msg"></p>
+  </div>
+</template>
+
+<!-- 6 -->
+<template id="lesson-6">
+  <h2>٦. Flexbox: رتّب الحاجات جنب بعض ↔️</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble">
+      <p><code>display: flex</code> بيخلي الحاجات اللي جوه الصندوق تقف <b>جنب بعض</b> في صف. موقعك بيستخدمه في الهيدر والجزء الأحمر ولعبة الهرم!</p>
+      <p><code>justify-content</code> يوزّعهم على طول الصف (<code>center</code> في النص، <code>space-between</code> واحد في كل ناحية…)<br>
+         <code>align-items</code> يظبطهم في العرض، و <code>gap</code> المسافة بينهم.<br>
+         <code>flex-direction: column</code> يخليهم <b>عمود</b> بدل صف، و <code>column-reverse</code> عمود بالمقلوب: أول واحد تحت! (ده سر لعبة الهرم 🔺)</p>
+    </div>
+  </div>
+  <div class="from-site">من style.css:</div>
+  <pre class="code" data-code="flex"></pre>
+
+  <h3>🎮 لعبة: رفّ الحرف</h3>
+  <p>اكتب CSS في الصندوق الأسود لحد ما الرف بتاعك يبقى زي الرف الباهت (الهدف).</p>
+  <div class="box">
+    <p class="msg" id="flex-title"></p>
+    <div class="shelves">
+      <div><div class="target-label">🎯 الهدف</div><div class="shelf target" id="shelf-target"><div>🏺</div><div>🧶</div><div>🪔</div></div></div>
+      <div><div class="target-label">🛠️ رفّك</div><div class="shelf" id="shelf-mine"><div>🏺</div><div>🧶</div><div>🪔</div></div></div>
+    </div>
+    <div class="shelf-code"><span class="sel">.shelf</span> {<textarea id="flex-input" spellcheck="false"></textarea>}</div>
+    <p class="msg" id="flex-msg"></p>
+  </div>
+</template>
+
+<!-- 7 -->
+<template id="lesson-7">
+  <h2>٧. Grid: الشبكة 🔲</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble">
+      <p><code>display: grid</code> بيرتّب الحاجات في <b>شبكة</b>: صفوف وعواميد، زي لوحة لعبة الخيامية وكروت الحرف.</p>
+      <p><code>grid-template-columns: repeat(8, 1fr)</code> يعني «اعمل 8 عواميد قد بعض» (<code>1fr</code> = حتة من المساحة).<br>
+         والكروت بتستخدم <code>repeat(auto-fit, minmax(220px, 1fr))</code>: «حط كروت على قد ما الشاشة تساع، كل كارت 220 على الأقل». عشان كده على الموبايل بيبقوا تحت بعض!</p>
+    </div>
+  </div>
+  <div class="from-site">من style.css:</div>
+  <pre class="code" data-code="grid"></pre>
+
+  <h3>🎮 جرّب: كام عمود؟</h3>
+  <div class="box">
+    <p>عدد العواميد: <b id="g-n">8</b> <input type="range" id="g-range" min="1" max="8" value="8"></p>
+    <pre class="code" id="g-code"></pre>
+    <div class="gboard" id="gboard"></div>
+  </div>
+
+  <h3>🛠️ تحدي: لوحة خيامية صغيرة</h3>
+  <div class="pg" data-key="grid"></div>
+</template>
+
+<!-- 8 -->
+<template id="lesson-8">
+  <h2>٨. حركة وسحر ✨</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble">
+      <p><code>:hover</code> «لما الماوس يقف عليه»، و <code>transform</code> يحرّك أو يلفّ العنصر (<code>translateY(-5px)</code> يطلّعه لفوق، <code>rotate(-8deg)</code> يميّله زي الختم)، و <code>transition</code> يخلي الحركة ناعمة مش فجأة.</p>
+      <p><code>opacity</code> الشفافية (الأختام اللي لسه مخدتهاش باهتة!)، و <code>position: fixed</code> يثبّت حاجة في مكانها حتى لو نزلت (زي زرار الأسطى في الركن)، و <code>position: sticky</code> يخلي الهيدر يفضل فوق.</p>
+    </div>
+  </div>
+  <div class="from-site">من style.css:</div>
+  <pre class="code" data-code="effects"></pre>
+
+  <h3>🎮 جرّب: اعمل الشعاع الأحمر بنفسك!</h3>
+  <div class="box">
+    <p>الشعاع اللي ورا الشعار ده <code>repeating-conic-gradient</code>: ألوان بتلف حوالين نقطة زي عجلة. حرّك وشوف:</p>
+    <div class="sliders">
+      <label>عرض الشعاع</label><input type="range" id="sun-w" min="4" max="30" value="10"><b id="sun-w-v"></b>
+      <label>مكان النقطة</label><input type="range" id="sun-x" min="0" max="100" value="30"><b id="sun-x-v"></b>
+      <label>اللون التاني</label><select id="sun-c"><option value="var(--red-dark)">أحمر غامق</option><option value="var(--teal)">أخضر مزرق</option><option value="var(--yellow)">أصفر</option><option value="var(--navy)">كحلي</option></select><span></span>
+    </div>
+    <div class="sun" id="sun"></div>
+    <pre class="code" id="sun-code"></pre>
+  </div>
+
+  <h3>🛠️ تحدي: اعمل ختم!</h3>
+  <p>اعمل ختم مدوّر، مايل، وبيكبر لما الماوس يقف عليه. (جرّب تقف عليه بالماوس في النتيجة!)</p>
+  <div class="pg" data-key="stamp"></div>
+</template>
+
+<!-- 9 -->
+<template id="lesson-9">
+  <h2>٩. الموبايل والتحدي الكبير 📱🏆</h2>
+  <div class="osta"><img src="../public/images/generated/osta/osta-wave.png" alt="">
+    <div class="bubble"><p>ناس كتير هتفتح موقعك من الموبايل! <code>@media (max-width: 700px)</code> معناها: «لو الشاشة عرضها 700 أو أقل، استخدم القواعد اللي جوه دي».</p>
+      <p>عشان كده على الموبايل القايمة بتنزل سطر لوحدها والعنوان بيصغر.</p></div>
+  </div>
+  <div class="from-site">من آخر style.css:</div>
+  <pre class="code" data-code="media"></pre>
+
+  <h3>🎮 جرّب: موقعك على موبايل وكمبيوتر</h3>
+  <p><button class="btn" id="v-phone">📱 موبايل</button> <button class="btn btn-light" id="v-pc">💻 كمبيوتر</button> <b id="v-w"></b></p>
+  <div class="viewer-wrap" id="viewer-wrap"><iframe id="viewer" title="موقع مصري أصيل"></iframe></div>
+
+  <h3>🏆 التحدي الكبير: صمّم كارت التنورة!</h3>
+  <p>عندك كارت لحرفة التنورة من غير أي شكل. استخدم كل اللي اتعلمته عشان تخليه يجنن:</p>
+  <div class="pg" data-key="final" data-tall="1"></div>
+</template>
+
+<template id="dictionary">
+  <h3>📖 قاموس الـ CSS بتاعي</h3>
+  <p>كل ما تخلص محطة، الحاجات بتاعتها بتتفتح هنا.</p>
+  <div class="dict" id="dict"></div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+/* =========================================================
+   The tutorial engine (this is JavaScript — next lesson!)
+   ========================================================= */
+const ICONS = ["🎨", "📝", "🎯", "🌈", "✏️", "📦", "↔️", "🔲", "✨", "🏆"];
+const SAVE_KEY = "masryAseelCssLesson";
+const WEBSITE = new URL("../public/", location.href).href;
+
+// ---------- real code from style.css ----------
+const CODE = {
+  rule:
+`/* ده تعليق: الكمبيوتر مش بيقراه */
+h2 {
+  color: var(--red);
+  font-size: 1.8rem;
+}`,
+  selectors:
+`h2 { color: var(--red); }                /* كل الـ h2 */
+.card { background: var(--white); }      /* كل اللي class="card" */
+.card h3 { margin: 10px 15px 0; }        /* الـ h3 اللي جوه card */
+h1, h2, h3 { line-height: 1.4; }         /* كذا حاجة مرة واحدة */
+.btn:hover { filter: brightness(1.1); }  /* لما الماوس يقف عليه */`,
+  colors:
+`:root {
+  --red: #A51C24;      /* أحمر الشعار */
+  --teal: #1E8C8A;     /* أخضر مزرق زي الشريطة */
+  --navy: #1F2F4F;     /* كحلي للكلام */
+  --cream: #F6EBD3;    /* لون الورق */
+  --yellow: #F2B33D;   /* أصفر الخيامية */
+}
+
+h2 { color: var(--red); }
+.did-you-know { background: var(--yellow); }
+.titles li { background: rgba(0, 0, 0, 0.25); }`,
+  fonts:
+`body {
+  font-family: "Cairo", sans-serif;
+  line-height: 1.8;
+}
+.hero h1 { font-size: 3rem; }
+.brand {
+  font-weight: 900;
+  text-decoration: none;
+}
+footer { text-align: center; }`,
+  box:
+`.box {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 20px 25px;
+  margin: 25px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.places li {
+  border: 2px solid var(--teal);
+  border-radius: 20px;
+}`,
+  flex:
+`.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.pyramid {
+  display: flex;
+  flex-direction: column-reverse;   /* أول طبقة تتحط تحت */
+  align-items: center;
+}`,
+  grid:
+`.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.khayamiya-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+}`,
+  effects:
+`.card { transition: transform 0.2s; }
+.card:hover { transform: translateY(-5px); }
+
+.stamp { opacity: 0.4; }
+.stamp.got { opacity: 1; transform: rotate(-8deg); }
+
+.osta-btn { position: fixed; bottom: 18px; left: 18px; }
+.top { position: sticky; top: 0; }`,
+  media:
+`/* ---------- الموبايل (شاشة صغيرة) ---------- */
+@media (max-width: 700px) {
+  .top nav { order: 3; flex-basis: 100%; }   /* القايمة تنزل سطر لوحدها */
+  .hero h1 { font-size: 2.2rem; }
+  .hero .logo { width: 220px; }
+}`
+};
+const HTML_CODE = { link: '<link rel="stylesheet" href="css/style.css">' };
+
+// ---------- playground: the HTML we colour, the starting CSS, and the checks ----------
+const PG = {
+  colors: {
+    html: `<div class="box">
+  <h2>الخيامية</h2>
+  <p>قماش ملون بيتخيّط بالإيد</p>
+</div>`,
+    css: `/* غيّر الألوان هنا */
+.box {
+  background: white;
+}
+
+.box h2 {
+  color: black;
+}`,
+    checks: [
+      ["خلفية <.box> صفرا (var(--yellow))", (q) => q.cs(".box", "backgroundColor") == "rgb(242, 179, 61)"],
+      ["عنوان <h2> أخضر مزرق (var(--teal))", (q) => q.cs(".box h2", "color") == "rgb(30, 140, 138)"],
+      ["استخدمت var(--...) مش كود اللون", (q) => /var\(--yellow\)/.test(q.css) && /var\(--teal\)/.test(q.css)],
+    ]
+  },
+  fonts: {
+    html: `<h1 class="title">مصري أصيل</h1>
+<p class="tagline">منصة يوسف وليد للحرف التراثية</p>`,
+    css: `.title {
+
+}
+
+.tagline {
+
+}`,
+    checks: [
+      ["العنوان كبير: font-size فوق 2.5rem", (q) => parseFloat(q.cs(".title", "fontSize")) >= 40],
+      ["العنوان تقيل جدًا: font-weight 900", (q) => q.cs(".title", "fontWeight") == "900"],
+      ["العنوان في النص: text-align center", (q) => q.cs(".title", "textAlign") == "center"],
+      ["الجملة اللي تحته في النص ولونها أحمر", (q) => q.cs(".tagline", "textAlign") == "center" && q.cs(".tagline", "color") == "rgb(165, 28, 36)"],
+    ]
+  },
+  grid: {
+    html: `<div class="board">
+  <div style="background:#A51C24"></div> <div style="background:#1E8C8A"></div>
+  <div style="background:#F2B33D"></div> <div style="background:#1F2F4F"></div>
+  <div style="background:#1E8C8A"></div> <div style="background:#F2B33D"></div>
+  <div style="background:#1F2F4F"></div> <div style="background:#A51C24"></div>
+</div>`,
+    extra: ".board div { aspect-ratio: 1; min-height: 30px; border-radius: 6px; }",
+    css: `.board {
+
+}`,
+    checks: [
+      ["display: grid", (q) => q.cs(".board", "display") == "grid"],
+      ["4 عواميد بالظبط", (q) => q.cs(".board", "gridTemplateColumns").trim().split(/\s+/).length == 4 && q.cs(".board", "display") == "grid"],
+      ["مسافة gap بين المربعات", (q) => parseFloat(q.cs(".board", "columnGap")) >= 2],
+    ]
+  },
+  stamp: {
+    html: `<div class="my-stamp">🏺<br>الفخار</div>`,
+    css: `.my-stamp {
+  width: 130px;
+  height: 130px;
+  text-align: center;
+  padding-top: 30px;
+}`,
+    checks: [
+      ["مدوّر: border-radius 50%", (q) => q.cs(".my-stamp", "borderTopLeftRadius") == "50%"],
+      ["ليه إطار border", (q) => parseFloat(q.cs(".my-stamp", "borderTopWidth")) >= 2 && q.cs(".my-stamp", "borderTopStyle") != "none"],
+      ["مايل: فيه transform", (q) => q.cs(".my-stamp", "transform") != "none"],
+      ["بيتحرك لما الماوس يقف عليه: :hover", (q) => /\.my-stamp:hover\s*\{[^}]*\S[^}]*\}/.test(q.css)],
+      ["الحركة ناعمة: transition", (q) => q.cs(".my-stamp", "transitionDuration") != "0s"],
+    ]
+  },
+  final: {
+    html: `<div class="tanoura">
+  <div class="tanoura-pic">🌀</div>
+  <h3>التنورة</h3>
+  <p>رقصة مصرية بتلف فيها الجيبة الملونة زي الدايرة</p>
+  <a class="tanoura-btn" href="#">اعرف أكتر</a>
+</div>`,
+    css: `/* صمّم كارت التنورة هنا */
+.tanoura {
+
+}
+
+.tanoura-pic {
+
+}
+
+.tanoura-btn {
+
+}`,
+    checks: [
+      ["الكارت ليه خلفية بلون من المتغيّرات var(--...)", (q) => q.cs(".tanoura", "backgroundColor") != "rgba(0, 0, 0, 0)" && /\.tanoura\s*\{[^}]*var\(--/.test(q.css)],
+      ["أركان الكارت مدوّرة border-radius", (q) => parseFloat(q.cs(".tanoura", "borderTopLeftRadius")) > 0],
+      ["ليه padding جوه وضل box-shadow", (q) => parseFloat(q.cs(".tanoura", "paddingTop")) > 0 && q.cs(".tanoura", "boxShadow") != "none"],
+      ["الإيموجي في النص بـ flex أو grid", (q) => ["flex", "grid"].includes(q.cs(".tanoura-pic", "display")) && ["center", "safe center"].includes(q.cs(".tanoura-pic", "justifyContent"))],
+      ["الزرار من غير خط تحت وليه padding", (q) => q.cs(".tanoura-btn", "textDecorationLine") == "none" && parseFloat(q.cs(".tanoura-btn", "paddingTop")) > 0],
+      ["حركة لما الماوس يقف: :hover فيه transform", (q) => /:hover\s*\{[^}]*transform/.test(q.css)],
+      ["حاجة بتتغيّر على الموبايل: @media", (q) => /@media[^{]*\{[\s\S]*\{[^}]*\S/.test(q.css)],
+      ["كتبت تعليق /* */", (q) => (q.css.match(/\/\*[\s\S]*?\*\//g) || []).length >= 2],
+    ]
+  }
+};
+
+const DICT = [
+  [],
+  [["h2 { color: red; }", "قاعدة: مين { إيه: إزاي; }"], ["/* */", "تعليق"]],
+  [["h2", "كل الـ h2"], [".card", "كل class=\"card\""], [".card h3", "h3 جوه card"], ["h1, h2", "كذا حاجة"], [":hover", "لما الماوس يقف"]],
+  [["#A51C24", "كود لون"], ["--red", "متغيّر"], ["var(--red)", "استخدام المتغيّر"], ["color", "لون الكلام"], ["background", "الخلفية"], ["rgba()", "لون شفاف"]],
+  [["font-family", "نوع الخط"], ["font-size", "حجم الخط"], ["font-weight", "تُقل الخط"], ["text-align", "مكان الكلام"], ["line-height", "بين السطور"], ["rem / px", "وحدات المقاس"]],
+  [["padding", "مسافة جوه"], ["border", "الإطار"], ["margin", "مسافة بره"], ["border-radius", "تدوير الأركان"], ["box-shadow", "ضل"]],
+  [["display: flex", "جنب بعض"], ["justify-content", "توزيع على الصف"], ["align-items", "ظبط في العرض"], ["gap", "مسافة بين"], ["flex-direction", "صف ولا عمود"], ["flex-wrap", "ينزل سطر"]],
+  [["display: grid", "شبكة"], ["grid-template-columns", "العواميد"], ["repeat(8, 1fr)", "8 قد بعض"], ["minmax()", "أقل وأكتر مقاس"]],
+  [["transform", "تحريك ولف"], ["transition", "حركة ناعمة"], ["opacity", "شفافية"], ["position", "sticky / fixed"], ["repeating-conic-gradient", "الشعاع!"]],
+  [["@media", "للموبايل"], ["🏆", "بطل CSS!"]],
+];
+
+// ---------- progress ----------
+function getDone() { return JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); }
+function markDone(n) {
+  let done = getDone();
+  if (done.includes(n)) return;
+  done.push(n);
+  localStorage.setItem(SAVE_KEY, JSON.stringify(done));
+  if (window.confetti) confetti({ particleCount: 140, spread: 80, colors: ["#A51C24", "#1E8C8A", "#F2B33D", "#1F2F4F"] });
+  drawStations();
+  drawDictionary();
+  let banner = document.getElementById("done-banner");
+  if (banner) banner.classList.add("show");
+  if (done.length == 9) setTimeout(showCert, 900);
+}
+
+let current = 0;
+
+function drawStations() {
+  let done = getDone();
+  document.getElementById("score").innerText = done.length;
+  let nav = document.getElementById("stations");
+  nav.innerHTML = "";
+  ICONS.forEach((icon, n) => {
+    let b = document.createElement("button");
+    b.className = "station" + (done.includes(n) ? " done" : "") + (n == current ? " here" : "");
+    b.innerHTML = icon + (n ? "<span>" + n + "</span>" : "");
+    b.title = n ? "محطة " + n : "البداية";
+    b.onclick = () => openLesson(n);
+    nav.appendChild(b);
+  });
+}
+
+function drawDictionary() {
+  let box = document.getElementById("dict");
+  if (!box) return;
+  let done = getDone();
+  box.innerHTML = "";
+  DICT.forEach((items, n) => items.forEach(([word, meaning]) => {
+    let d = document.createElement("div");
+    d.className = done.includes(n) ? "" : "locked";
+    d.innerHTML = "<code></code> " + meaning;
+    d.querySelector("code").textContent = done.includes(n) ? word : "🔒";
+    box.appendChild(d);
+  }));
+}
+
+function openLesson(n) {
+  current = n;
+  let main = document.getElementById("lesson");
+  main.innerHTML = "";
+  main.appendChild(document.getElementById("lesson-" + n).content.cloneNode(true));
+  if (n > 0) {
+    let banner = document.createElement("div");
+    banner.className = "done-banner" + (getDone().includes(n) ? " show" : "");
+    banner.id = "done-banner";
+    banner.innerHTML = "<span>⭐ برافو! خلصت المحطة دي</span>";
+    let next = document.createElement("button");
+    next.className = "btn btn-red";
+    next.innerText = n < 9 ? "المحطة الجاية ←" : "🏅 شوف الشهادة";
+    next.onclick = n < 9 ? () => openLesson(n + 1) : showCert;
+    banner.appendChild(next);
+    main.appendChild(banner);
+  }
+  main.appendChild(document.getElementById("dictionary").content.cloneNode(true));
+  main.querySelectorAll("pre[data-code]").forEach(pre => pre.innerHTML = hlCss(CODE[pre.dataset.code]));
+  main.querySelectorAll("pre[data-html]").forEach(pre => pre.innerHTML = hlHtml(HTML_CODE[pre.dataset.html]));
+  main.querySelectorAll(".pg").forEach(makePlayground);
+  if (GAMES[n]) GAMES[n]();
+  drawStations();
+  drawDictionary();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---------- code colouring ----------
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function hlCss(code) {
+  let out = "", last = 0, m;
+  let re = /(\/\*[\s\S]*?\*\/)|([^{};\/]+)(?=\{)|([\w-]+)(\s*:\s*)([^;{}]+)(?=;|\})/g;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    if (m[1]) out += '<span class="c">' + esc(m[1]) + "</span>";
+    else if (m[2]) out += '<span class="sel">' + esc(m[2]) + "</span>";
+    else out += '<span class="prop">' + esc(m[3]) + "</span>" + esc(m[4]) + '<span class="val">' + esc(m[5]) + "</span>";
+    last = m.index + m[0].length;
+  }
+  return out + esc(code.slice(last));
+}
+function hlHtml(code) {
+  let out = "", last = 0, m, re = /<!--[\s\S]*?-->|<\/?[!a-zA-Z][^>]*>/g;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    let tok = m[0];
+    if (tok.startsWith("<!--")) out += '<span class="c">' + esc(tok) + "</span>";
+    else {
+      let inner = esc(tok).replace(/([\w-]+)="([^"]*)"/g, '<span class="at">$1</span>=<span class="s">"$2"</span>');
+      out += inner.replace(/^(&lt;\/?[!\w]+)/, '<span class="t">$1</span>').replace(/(\/?&gt;)$/, '<span class="t">$1</span>');
+    }
+    last = m.index + tok.length;
+  }
+  return out + esc(code.slice(last));
+}
+
+// ---------- the live CSS editor ----------
+function makePlayground(el) {
+  let key = el.dataset.key, pg = PG[key];
+  let saved = localStorage.getItem(SAVE_KEY + "-code-" + key);
+  el.innerHTML = `
+    <div class="from-site">🧩 ده الـ HTML اللي هتلوّنه (متغيّرهوش):</div>
+    <pre class="code"></pre>
+    <div class="playground">
+      <div><label>🎨 اكتب الـ CSS هنا</label><textarea spellcheck="false"></textarea></div>
+      <div><label>👀 النتيجة (ومعاها style.css بتاع موقعك)</label><iframe title="النتيجة"></iframe></div>
+    </div>
+    <ul class="checks"></ul>
+    <button class="btn btn-light">↺ ابدأ من الأول</button>`;
+  el.querySelector("pre").innerHTML = hlHtml(pg.html);
+  let ta = el.querySelector("textarea"), frame = el.querySelector("iframe"), list = el.querySelector(".checks");
+  if (el.dataset.tall) { ta.style.height = "400px"; frame.style.height = "400px"; }
+  ta.value = saved != null ? saved : pg.css;
+  ta.addEventListener("keydown", e => {
+    if (e.key == "Tab") { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); update(); }
+  });
+  el.querySelector(".btn-light").onclick = () => { ta.value = pg.css; update(); };
+
+  function runChecks() {
+    let d, w;
+    try { d = frame.contentDocument; w = frame.contentWindow; } catch (e) { return; }
+    let css = ta.value;
+    let q = {
+      css,
+      cs: (sel, prop) => { let e = d.querySelector(sel); return e ? w.getComputedStyle(e)[prop] : ""; }
+    };
+    let allOk = true;
+    list.innerHTML = "";
+    for (let [text, test] of pg.checks) {
+      let ok = false;
+      try { ok = test(q); } catch (e) { ok = false; }
+      let li = document.createElement("li");
+      li.innerHTML = esc(text).replace(/(&lt;.*?&gt;|var\(--\.\.\.\)|var\(--\w+\)|:hover|@media|\/\* \*\/)/g, "<code>$1</code>");
+      if (ok) li.className = "ok"; else allOk = false;
+      list.appendChild(li);
+    }
+    if (allOk) markDone(current);
+  }
+  function update() {
+    localStorage.setItem(SAVE_KEY + "-code-" + key, ta.value);
+    frame.onload = runChecks;
+    frame.srcdoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="${WEBSITE}">
+      <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="css/style.css">
+      <style>body{padding:14px} ${pg.extra || ""}</style>
+      <style>${ta.value}</style></head><body>${pg.html}</body></html>`;
+  }
+  let timer;
+  ta.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 350); });
+  update();
+}
+
+// ---------- games ----------
+const GAMES = {
+  1() {
+    document.querySelectorAll("#anatomy button").forEach(b => b.onclick = () => {
+      b.classList.add("seen");
+      document.getElementById("anatomy-msg").innerText = b.dataset.info;
+    });
+    quizGame(document.getElementById("fix-game"), [
+      { code: "h2 { color: var(--red) }", choices: ["ناقص ; في الآخر (والأحسن نكتبها)", "لازم يبقى H2 كابيتال", "ناقص قوس"], answer: 0,
+        why: "كل تعليمة بتخلص بـ ; عشان لو زودنا تعليمة تانية بعدها متتلخبطش." },
+      { code: ".card { background var(--white); }", choices: ["مفيش غلط", "ناقص : بعد background", "لازم نشيل النقطة من .card"], answer: 1,
+        why: "الخاصية والقيمة بينهم نقطتين :" },
+      { code: "card { color: var(--navy); }", choices: ["ناقص نقطة قبل card عشان ده class", "مفيش غلط", "لازم # بدل النقطة"], answer: 0,
+        why: "من غير النقطة، الكمبيوتر هيدوّر على تاج اسمه <card> ومش هيلاقيه!" },
+      { code: ".btn { color: white; ", choices: ["ناقص } يقفل القاعدة", "white مش لون", "مفيش غلط"], answer: 0,
+        why: "العلبة لازم تتقفل بـ }" },
+    ], () => markDone(1));
+  },
+
+  2() {
+    const rounds = ["h3", ".card", ".card h3", ".top a", "h2, p"];
+    let r = 0, mini = document.getElementById("mini"), q = document.getElementById("sel-q"), msg = document.getElementById("sel-msg");
+    // give each fake element its real tag name so querySelectorAll can test the selector
+    const els = [...mini.querySelectorAll("[data-el]")];
+    // build a hidden real DOM with the same shape to match selectors against
+    const real = document.createElement("div");
+    real.innerHTML = `<header class="top"><nav><a></a><a></a></nav></header><div class="card"><h3></h3><p></p></div><div class="card"><h3></h3><p></p></div><h2></h2><p></p>`;
+    const realEls = [...real.querySelectorAll("*")];   // same order as els
+    els.forEach(e => e.onclick = (ev) => { ev.stopPropagation(); e.classList.toggle("picked"); msg.innerText = ""; });
+    function ask() {
+      els.forEach(e => e.classList.remove("picked", "right"));
+      q.innerHTML = "🎯 جولة " + (r + 1) + " من " + rounds.length + ": مين هيتلوّن بـ <code></code> ؟";
+      q.querySelector("code").textContent = rounds[r] + " { … }";
+    }
+    document.getElementById("sel-check").onclick = () => {
+      if (r >= rounds.length) return;
+      let should = new Set([...real.querySelectorAll(rounds[r])].map(x => realEls.indexOf(x)));
+      let picked = new Set(els.map((e, i) => e.classList.contains("picked") ? i : -1).filter(i => i >= 0));
+      let same = should.size == picked.size && [...should].every(i => picked.has(i));
+      if (same) {
+        els.forEach((e, i) => { if (should.has(i)) e.classList.add("right"); });
+        msg.innerText = "🎯 صح! " + (r + 1 < rounds.length ? "" : "");
+        r++;
+        setTimeout(() => {
+          if (r < rounds.length) { msg.innerText = ""; ask(); }
+          else { q.innerText = "🏆 بقيت خبير محدِّدات!"; markDone(2); }
+        }, 1300);
+      } else {
+        let missing = [...should].filter(i => !picked.has(i)).length, extra = [...picked].filter(i => !should.has(i)).length;
+        msg.innerText = (missing ? "فاضل " + missing + " لسه مختارتهمش. " : "") + (extra ? "و " + extra + " زيادة مش هيتلوّنوا." : "");
+      }
+    };
+    ask();
+  },
+
+  3() {
+    const colors = [["--red", "#A51C24"], ["--teal", "#1E8C8A"], ["--navy", "#1F2F4F"], ["--cream", "#F6EBD3"], ["--yellow", "#F2B33D"]];
+    let order = [...colors].sort(() => Math.random() - 0.5), i = 0, box = document.getElementById("color-game");
+    function show() {
+      if (i >= order.length) { box.innerHTML = '<p class="msg">🎉 حافظ ألوان موقعك كلها! يلا على التحدي.</p>'; return; }
+      let [name, hex] = order[i];
+      box.innerHTML = '<p class="msg">اللون ده اسمه إيه في style.css؟ (' + (i + 1) + " من 5)</p>";
+      let sw = document.createElement("div"); sw.className = "swatch"; sw.style.background = hex; box.appendChild(sw);
+      let row = document.createElement("div"); box.appendChild(row);
+      let m = document.createElement("p"); m.className = "msg"; box.appendChild(m);
+      colors.forEach(([n]) => {
+        let b = document.createElement("button"); b.className = "choice"; b.textContent = "var(" + n + ")"; b.style.direction = "ltr";
+        b.onclick = () => {
+          if (n == name) { b.classList.add("right"); m.innerText = "👏 صح! كوده " + hex; i++; setTimeout(show, 900); }
+          else { b.classList.add("wrong"); m.innerText = "لأ… بص على اللون تاني 👀"; }
+        };
+        row.appendChild(b);
+      });
+    }
+    show();
+  },
+
+  4() {
+    quizGame(document.getElementById("font-game"), [
+      { code: "font-weight: 900;", choices: ["يخلي الكلام تقيل جدًا", "يكبّر الكلام", "يلوّن الكلام"], answer: 0, why: "weight يعني وزن: كل ما الرقم يكبر الخط يتقل." },
+      { code: "font-size: 3rem;", choices: ["يوسّع بين السطور", "حجم الخط 3 أضعاف العادي", "3 خطوط تحت الكلام"], answer: 1, why: "size يعني حجم، و rem قد الكلام العادي." },
+      { code: "text-align: center;", choices: ["يحط الكلام في النص", "يلفّ الكلام", "يقلب الكلام"], answer: 0, why: "align يعني رصّ: center = في النص." },
+      { code: "text-decoration: none;", choices: ["يمسح الكلام", "يشيل الخط اللي تحت اللينك", "يخلي الكلام شفاف"], answer: 1, why: "عشان كده لينكات القايمة عندك من غير خط تحت!" },
+    ], () => {});
+  },
+
+  5() {
+    const targets = [
+      { name: "صندوق زي صناديق موقعك", v: { margin: 10, padding: 20, border: 0, radius: 14 } },
+      { name: "شارة زي أماكن الحرفة", v: { margin: 4, padding: 6, border: 2, radius: 20 } },
+      { name: "ختم مدوّر!", v: { margin: 16, padding: 30, border: 4, radius: 70 } },
+    ];
+    const props = [["margin", "🟠 margin", 0, 30], ["padding", "🔵 padding", 0, 40], ["border", "🔴 border", 0, 10], ["radius", "⚪ border-radius", 0, 70]];
+    let t = 0, mine = { margin: 0, padding: 0, border: 1, radius: 0 };
+    let sl = document.getElementById("bm-sliders"), msg = document.getElementById("bm-msg");
+    function apply(el, v) {
+      el.style.margin = v.margin + "px"; el.style.padding = v.padding + "px";
+      el.style.borderWidth = v.border + "px"; el.style.borderRadius = v.radius + "px";
+    }
+    props.forEach(([k, label, min, max]) => {
+      let l = document.createElement("label"); l.textContent = label; l.style.direction = "ltr";
+      let inp = document.createElement("input"); inp.type = "range"; inp.min = min; inp.max = max; inp.value = mine[k];
+      let out = document.createElement("b"); out.textContent = mine[k] + "px";
+      inp.oninput = () => { mine[k] = +inp.value; out.textContent = inp.value + "px"; draw(); };
+      sl.append(l, inp, out);
+    });
+    function draw() {
+      apply(document.getElementById("bm-mine"), mine);
+      document.getElementById("bm-code").innerHTML = hlCss(`.my-box {\n  margin: ${mine.margin}px;\n  padding: ${mine.padding}px;\n  border: ${mine.border}px solid var(--red);\n  border-radius: ${mine.radius}px;\n}`);
+      if (t >= targets.length) return;
+      let v = targets[t].v;
+      let close = Object.keys(v).every(k => Math.abs(v[k] - mine[k]) <= 2);
+      if (close) {
+        msg.innerText = "🎯 بالظبط!";
+        t++;
+        if (t < targets.length) setTimeout(showTarget, 900);
+        else { document.getElementById("bm-title").innerText = "🏆 قلّدت الـ 3 صناديق!"; markDone(5); }
+      }
+    }
+    function showTarget() {
+      if (t >= targets.length) return;
+      document.getElementById("bm-title").innerText = "🎯 الهدف " + (t + 1) + " من 3: " + targets[t].name;
+      msg.innerText = "";
+      apply(document.getElementById("bm-target"), targets[t].v);
+    }
+    showTarget();
+    draw();
+  },
+
+  6() {
+    const levels = [
+      { goal: "display: flex;\njustify-content: center;", hint: "حطهم في نص الرف: justify-content" },
+      { goal: "display: flex;\njustify-content: space-between;", hint: "واحد في كل ناحية والتالت في النص: space-between" },
+      { goal: "display: flex;\nflex-direction: column;\nalign-items: center;", hint: "عمود في النص: flex-direction و align-items" },
+      { goal: "display: flex;\nflex-direction: column-reverse;\nalign-items: center;", hint: "زي لعبة الهرم: أول واحد تحت! column-reverse" },
+    ];
+    let lv = 0, waiting = false, input = document.getElementById("flex-input"), target = document.getElementById("shelf-target"),
+        mine = document.getElementById("shelf-mine"), msg = document.getElementById("flex-msg"), title = document.getElementById("flex-title");
+    function positions(shelf) {
+      let base = shelf.getBoundingClientRect();
+      return [...shelf.children].map(c => { let r = c.getBoundingClientRect(); return [Math.round(r.left - base.left), Math.round(r.top - base.top)]; });
+    }
+    function check() {
+      mine.style.cssText = input.value.replace(/\n/g, " ");
+      let a = positions(target), b = positions(mine);
+      let same = a.every((p, i) => Math.abs(p[0] - b[i][0]) <= 3 && Math.abs(p[1] - b[i][1]) <= 3);
+      if (same && lv < levels.length && !waiting) {
+        waiting = true;
+        msg.innerText = "🎯 بالظبط!";
+        lv++;
+        setTimeout(() => { waiting = false; show(); }, 1000);
+      }
+    }
+    function show() {
+      if (lv >= levels.length) { title.innerText = "🏆 رتبت كل الرفوف!"; msg.innerText = ""; markDone(6); return; }
+      title.innerText = "📦 مستوى " + (lv + 1) + " من " + levels.length + " — " + levels[lv].hint;
+      target.style.cssText = levels[lv].goal.replace(/\n/g, " ");
+      input.value = "  display: flex;\n  ";
+      msg.innerText = "";
+      check();
+      input.focus();
+    }
+    input.addEventListener("input", check);
+    show();
+  },
+
+  7() {
+    const pal = ["#A51C24", "#1E8C8A", "#F2B33D", "#1F2F4F", "#C2185B", "#F6EBD3"];
+    let board = document.getElementById("gboard"), range = document.getElementById("g-range");
+    for (let i = 0; i < 16; i++) { let d = document.createElement("div"); d.style.background = pal[(i * 7) % pal.length]; board.appendChild(d); }
+    function draw() {
+      let n = range.value;
+      document.getElementById("g-n").innerText = n;
+      board.style.gridTemplateColumns = "repeat(" + n + ", 1fr)";
+      document.getElementById("g-code").innerHTML = hlCss(`.board {\n  display: grid;\n  grid-template-columns: repeat(${n}, 1fr);\n}`);
+    }
+    range.oninput = draw;
+    draw();
+  },
+
+  8() {
+    let w = document.getElementById("sun-w"), x = document.getElementById("sun-x"), c = document.getElementById("sun-c");
+    function draw() {
+      let a = +w.value, css = `repeating-conic-gradient(from 0deg at ${x.value}% 50%,\n    var(--red) 0deg ${a}deg, ${c.value} ${a}deg ${a * 2}deg)`;
+      document.getElementById("sun").style.background = css.replace(/\n\s*/g, " ");
+      document.getElementById("sun-w-v").innerText = a + "deg";
+      document.getElementById("sun-x-v").innerText = x.value + "%";
+      document.getElementById("sun-code").innerHTML = hlCss(".hero {\n  background: " + css + ";\n}");
+    }
+    [w, x, c].forEach(e => e.oninput = draw);
+    draw();
+  },
+
+  9() {
+    let frame = document.getElementById("viewer"), wrap = document.getElementById("viewer-wrap");
+    frame.src = WEBSITE + "index.html";
+    function size(px) {
+      frame.style.width = px + "px";
+      let s = Math.min(1, wrap.clientWidth / px);
+      frame.style.transform = "scale(" + s + ")";
+      wrap.style.height = Math.round(620 * s) + "px";
+      document.getElementById("v-w").innerText = "عرض الشاشة: " + px + "px " + (px <= 700 ? "← قواعد @media شغالة 📱" : "← قواعد @media مش شغالة 💻");
+    }
+    document.getElementById("v-phone").onclick = () => size(375);
+    document.getElementById("v-pc").onclick = () => size(1100);
+    size(375);
+  },
+};
+
+function quizGame(box, questions, onWin) {
+  let i = 0;
+  function show() {
+    let q = questions[i];
+    box.innerHTML = '<p class="msg">سؤال ' + (i + 1) + " من " + questions.length + '</p><pre class="code"></pre><div></div><p class="msg"></p>';
+    box.querySelector("pre").innerHTML = hlCss(q.code);
+    let row = box.querySelector("div"), msg = box.querySelectorAll(".msg")[1];
+    q.choices.forEach((c, n) => {
+      let b = document.createElement("button");
+      b.className = "choice";
+      b.textContent = c;
+      b.onclick = () => {
+        if (n == q.answer) {
+          b.classList.add("right");
+          row.querySelectorAll("button").forEach(x => x.disabled = true);
+          msg.innerText = "👏 صح! " + q.why;
+          let next = document.createElement("button");
+          next.className = "btn";
+          next.innerText = i + 1 < questions.length ? "السؤال الجاي ←" : "🎉 خلصت!";
+          next.onclick = () => { i++; if (i < questions.length) show(); else { box.innerHTML = '<p class="msg">🎉 برافو! خلصت كل الأسئلة.</p>'; onWin(); } };
+          box.appendChild(next);
+        } else {
+          b.classList.add("wrong");
+          msg.innerText = "مش دي… بص على الكود تاني 👀";
+        }
+      };
+      row.appendChild(b);
+    });
+  }
+  show();
+}
+
+function showCert() {
+  let missing = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => !getDone().includes(n));
+  if (missing.length) { alert("🔨 فاضلك محطات: " + missing.join("، ") + "\nخلّصهم وخد الشهادة!"); return; }
+  document.getElementById("cert-date").innerText = new Date().toLocaleDateString("ar-EG");
+  document.getElementById("cert").classList.add("show");
+  if (window.confetti) confetti({ particleCount: 250, spread: 120 });
+}
+function closeCert() { document.getElementById("cert").classList.remove("show"); }
+
+openLesson(0);
+</script>
+
+<footer style="text-align:center;padding:20px;background:var(--navy);color:var(--cream)">
+  <a href="html.html" style="color:var(--yellow)">← رحلة HTML</a> &nbsp;·&nbsp; الدرس الجاي: <a href="js.html" style="color:var(--yellow)">⚡ رحلة JavaScript</a> &nbsp;·&nbsp;
+  <a href="../public/index.html" style="color:var(--yellow)">افتح موقع مصري أصيل</a>
+</footer>
+</body>
+</html>
