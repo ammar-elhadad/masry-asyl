@@ -161,9 +161,9 @@ h2 { color: var(--red); font-size: 1.8rem; }
 .card .pic.photo { height: 170px; padding: 0; background: var(--cream); }
 .card .pic.photo img { width: 100%; height: 100%; object-fit: cover; }
 
-/* كارت صغير فيه إيموجي بدل الصورة */
+/* كارت صغير فيه رسمة صغيرة (في صفحة مين يوسف) */
 .card .pic.small {
-  height: 90px;
+  height: 120px;
   font-size: 3rem;
   background: var(--cream);
   border-bottom: 4px solid var(--yellow);
