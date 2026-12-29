@@ -61,7 +61,7 @@ def chat():
 
     try:
         response = client.chat.completions.create(
-            model="deepseek-flash-latest:free",  # نموذج مجاني: مسموح 10 أسئلة في الدقيقة للموقع كله
+            model="gpt-6-luna:free",  # النسخة المجانية من GPT-6 Luna
             messages=[
                 {"role": "system", "content": OSTA},
                 {"role": "user", "content": message}
